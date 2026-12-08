@@ -50,6 +50,35 @@ When contributing code:
 6. Update the relevant documentation when architecture or behavior changes.
 7. Make sure existing regression tests still pass.
 
+## Build and test
+
+See [TOOLCHAIN.md](TOOLCHAIN.md) for prerequisites and
+[OVMF setup](tools/ovmf/README.md) for the firmware used by QEMU.
+Run the existing commands from the repository root:
+
+```sh
+make clean
+make build
+python3 tests/test_console.py
+python3 tests/test_input.py
+python3 tests/test_surface.py
+python3 tests/test_scene.py
+python3 tests/test_qemu_console.py
+python3 tests/test_qemu_console.py --profile run --repeat-exec
+```
+
+Use `make run` for interactive testing. The [CI workflows](.github/workflows)
+also document the automated QEMU and xHCI checks.
+
+## Contribution licensing
+
+Submit contributions under GPL-3.0-only unless the project explicitly
+documents a different license for the contribution. Submit only material you
+have the right to contribute. When including third-party material, identify
+its origin and license in the pull request, retain its notices, and document
+any proposed exception. Respect third-party intellectual property rights,
+including when using AI-assisted tools.
+
 ## Commit Guidelines
 
 Use short, descriptive commit messages. Examples:

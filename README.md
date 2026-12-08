@@ -14,7 +14,7 @@
   <a href="ARCHITECTURE.md">Architecture</a> ·
   <a href="TOOLCHAIN.md">Toolchain</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
-  <a href="LICENSE">License</a>
+  <a href="LICENSE">GPL-3.0-only</a>
 </p>
 
 ---
@@ -89,6 +89,8 @@ See **[TOOLCHAIN.md](TOOLCHAIN.md)** for complete setup information.
 
 ### Build & Run
 
+For QEMU, first supply a matching [OVMF firmware pair](tools/ovmf/README.md).
+
 ```bash
 git clone https://github.com/P1kaCat/LumaOS.git
 cd LumaOS
@@ -110,7 +112,9 @@ LumaOS currently boots through **UEFI/OVMF** and runs inside **QEMU**.
 | [Contributing](CONTRIBUTING.md) | Development and contribution guidelines |
 | [Requirements](requirements.md) | Functional & non-functional requirements, syscall ABI, memory layout |
 | [Technical Memory](MEMORY.md) | Detailed notes on the current low-level implementation |
-| [License](LICENSE) | LumaOS Community License v1.0 |
+| [License](LICENSE) | GNU General Public License, version 3 only |
+| [Licensing notes](LICENSING.md) | Transition history and third-party terms |
+| [Project identity](TRADEMARKS.md) | Use of the name and visual identity |
 
 ---
 
@@ -133,21 +137,17 @@ LumaOS is an experimental project, and technical contributions, testing, bug rep
 
 Before contributing, please read **[CONTRIBUTING.md](CONTRIBUTING.md)** and check the **[Roadmap](ROADMAP.md)** to understand the current priorities.
 
-> Contributions should focus on improving the Original Project. Personal modifications that are not intended as contributions must remain local unless developed as a compliant non-commercial fork or derivative project.
-
 ---
 
 ## License
 
-LumaOS is distributed under the **LumaOS Community License v1.0**.
+LumaOS is licensed under the GNU General Public License, version 3 only (GPL-3.0-only).
 
-The license permits personal, educational, experimental, and development use, as well as contributions and compliant non-commercial forks. It also includes specific requirements concerning redistribution, attribution, project naming, branding, and commercial use.
+Copyright (c) 2026 Kyllian / P1kaCat.
 
-**Commercial use and sale of LumaOS or substantially derived projects are not permitted.** Forks must use their own name and branding and must clearly reference the Original Project.
-
-See the complete license for the legally binding terms:
-
-**→ [LumaOS Community License v1.0](LICENSE)**
+See [LICENSE](LICENSE) for the full license and [Licensing notes](LICENSING.md)
+for the scope of the transition. [Project identity](TRADEMARKS.md) is covered
+by a separate policy.
 
 ---
 

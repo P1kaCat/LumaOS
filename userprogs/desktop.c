@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include "api.h"
 #include "scene.h"
 #include "../include/route_abi.h"

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include "api.h"
 #define check(ok) do { if (!(ok)) { say("[SURFACE9] FAILED: " #ok "\n"); done(1); } } while (0)
 void _start(void) {

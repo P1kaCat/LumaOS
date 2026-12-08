@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* ata.c - ATA/IDE PIO driver (Phase 6)
  *
  * Primary IDE controller, slave drive.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include "framebuffer.h"
 
 int fb_valid(const struct lumaos_handoff *ho) {

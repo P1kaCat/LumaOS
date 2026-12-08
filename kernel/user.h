@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* user.h — User mode (Ring 3) + syscalls */
 #ifndef LUMAOS_USER_H
 #define LUMAOS_USER_H

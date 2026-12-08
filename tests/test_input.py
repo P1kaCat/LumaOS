@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Exercise the actual bounded event queue, including overflow and reset."""
 import ctypes as C
 import os

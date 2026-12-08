@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* fat32.c - FAT32 read-only parser (Phase 6)
  *
  * Sector-based FAT access: reads FAT sectors on demand, no full FAT cache.

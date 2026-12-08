@@ -1,12 +1,22 @@
-# OVMF Firmware
+# OVMF firmware for QEMU
 
-Placez ici les fichiers OVMF pour QEMU :
+Supply a matching x86-64 OVMF code image and NVRAM template from the same
+distribution package. Store them in this directory as `OVMF_CODE.fd` and
+`OVMF_VARS.fd`.
 
-- `OVMF_CODE.fd` — firmware UEFI (lecture seule)
-- `OVMF_VARS.fd` — template des variables NVRAM (jamais modifié directement)
+On Ubuntu 22.04, install the `ovmf` package and copy its 4 MiB pair:
 
-## Téléchargement
+```sh
+sudo apt-get install ovmf
+cp /usr/share/OVMF/OVMF_CODE_4M.fd tools/ovmf/OVMF_CODE.fd
+cp /usr/share/OVMF/OVMF_VARS_4M.fd tools/ovmf/OVMF_VARS.fd
+```
 
-https://qemu.weilnetz.de/test/ovmf/usr/share/OVMF/
+GitHub Actions uses this pair. On Windows, a QEMU distribution that ships
+EDK II firmware can provide the pair. For the standard QEMU firmware
+layout, copy `share/edk2-x86_64-code.fd` and `share/edk2-i386-vars.fd`
+to the names above. Use the non-Secure Boot code image.
 
-Téléchargez `OVMF_CODE.fd` et `OVMF_VARS.fd` et placez-les dans ce dossier.
+LumaOS opens the code image read-only and writes NVRAM to a working copy
+under `build/`. Firmware is supplied separately and remains subject to
+the distributor's terms. Keep the notices supplied with your firmware.

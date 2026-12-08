@@ -1,4 +1,5 @@
-﻿/* audio.h — Intel High Definition Audio (HDA) Controller Driver
+﻿/* SPDX-License-Identifier: GPL-3.0-only */
+/* audio.h — Intel High Definition Audio (HDA) Controller Driver
  *
  * Phase 7e: Intel HDA controller discovery, CORB/RIRB setup and codec discovery.
  */

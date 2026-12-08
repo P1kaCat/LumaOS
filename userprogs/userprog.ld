@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* userprog.ld — Linker script for standalone LumaOS user programs (ELF64)
  *
  * Produces a proper ELF64 executable with two PT_LOAD segments:

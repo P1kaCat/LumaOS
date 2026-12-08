@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Replay the CI configuration and exercise the framebuffer shell.
 
 Run after make build: python3 tests/test_qemu_console.py

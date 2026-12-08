@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * linker.ld — Script de linkage pour le kernel LumaOS
  *

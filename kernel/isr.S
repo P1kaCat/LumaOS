@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * isr.S — Stubs ISR/IRQ + context switch (Phase 0C++)
  * Clang .intel_syntax (no NASM)

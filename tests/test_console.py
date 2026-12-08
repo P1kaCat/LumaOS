@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Exercise the actual freestanding renderer against guarded host memory.
 
 Run from the repository root: python3 tests/test_console.py

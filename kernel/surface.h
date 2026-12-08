@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_SURFACE_H
 #define LUMAOS_SURFACE_H
 #include "../include/surface_abi.h"

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* pci.c — PCI bus enumeration (Phase 7a.1)
  *
  * Read-only PCI configuration space access via I/O ports 0xCF8/0xCFC.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* acpi.c — ACPI table parsing (Phase 7a.2)
  *
  * Parses ACPI 2.0+ tables provided by UEFI firmware:

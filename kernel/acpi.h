@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* acpi.h — ACPI table parsing (Phase 7a.2)
  *
  * Parses ACPI 2.0+ tables from the RSDP provided by UEFI:

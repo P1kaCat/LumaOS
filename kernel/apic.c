@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* apic.c — Local APIC + I/O APIC (Phase 7a.3)
  *
  * Replaces the legacy 8259 PIC with the APIC subsystem:

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* mem.h — Paging + heap + page allocator + dynamic mapping */
 #ifndef LUMAOS_MEM_H
 #define LUMAOS_MEM_H

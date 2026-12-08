@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 # kernel/Makefile — LumaOS Kernel (Phase 6 + 7)
 # Prérequis : LLVM/Clang + LLD. Pas besoin de NASM.
 

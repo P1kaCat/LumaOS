@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* e1000.c — Intel 82540EM Gigabit Ethernet Network Driver
  *
  * Phase 8: Network subsystem & Intel 82540EM (e1000) driver.

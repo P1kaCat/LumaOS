@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* mem.c — Paging (4-level, 2MB pages) + heap allocator + page allocator + dynamic mapping
  * Phase 4: dynamic page mapping, page cleanup on termination
  * Phase 5: debug output in free_user_pages to trace page leak

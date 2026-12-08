@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* shell_code.S — LumaOS Shell v0.2 (Phase 5/6)
  *
  * Interactive shell — spawned by init (PID 2).

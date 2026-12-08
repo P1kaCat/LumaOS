@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* init_code.S — LumaOS init process (Phase 5/6)
  *
  * Init is the first user process (PID 1), launched directly by the kernel.

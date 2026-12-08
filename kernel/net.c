@@ -1,4 +1,5 @@
-﻿/* net.c — Network Subsystem & TCP/IP Stack
+﻿/* SPDX-License-Identifier: GPL-3.0-only */
+/* net.c — Network Subsystem & TCP/IP Stack
  *
  * Phase 8: Ethernet, ARP, IPv4, ICMP, UDP and network stack initialization.
  */

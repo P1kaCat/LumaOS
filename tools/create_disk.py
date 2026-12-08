@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-only
 """create_disk.py - Create a minimal FAT32 disk image for LumaOS Phase 6.
 
 Creates a 64MB raw disk image with a FAT32 filesystem containing test files

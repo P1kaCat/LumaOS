@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef CONSOLE_H
 #define CONSOLE_H
 #include <stdint.h>

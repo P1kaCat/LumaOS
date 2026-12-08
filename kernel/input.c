@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include "input.h"
 static struct lumaos_input_event queue[INPUT_CAPACITY], pointer;
 static uint32_t first, used;

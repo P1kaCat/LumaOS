@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_ROUTE_ABI_H
 #define LUMAOS_ROUTE_ABI_H
 #include "input_abi.h"

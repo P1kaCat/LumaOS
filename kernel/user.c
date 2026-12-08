@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* user.c — User mode (Ring 3) process setup
  * Phase 5: init → shell separation
  * Phase 6: ELF64 user program loader (spawn_file)

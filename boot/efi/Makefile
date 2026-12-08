@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 # boot/efi/Makefile — Bootloader UEFI LumaOS (Phase 0A + 0B)
 #
 # Usage : cd boot/efi && make [all|clean]

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* sched.h — Scheduler + process abstraction (Phase 3 + 4 + 5) */
 #ifndef LUMAOS_SCHED_H
 #define LUMAOS_SCHED_H

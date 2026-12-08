@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Exercise the compositor's real bounded dirty-region accumulator."""
 import ctypes as C
 import os

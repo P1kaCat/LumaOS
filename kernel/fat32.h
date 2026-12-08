@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* fat32.h - FAT32 read-only parser (Phase 6)
  *
  * On-disk structures use __attribute__((packed)) to match

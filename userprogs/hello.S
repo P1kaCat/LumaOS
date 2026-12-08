@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* userprogs/hello.S — Standalone LumaOS user program (ELF64)
  *
  * Loaded from FAT32 disk via spawn_file() / syscall 12 (exec).

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include <stdint.h>
 #include "console.h"
 #include "framebuffer.h"

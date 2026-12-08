@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_GRAPHICS_H
 #define LUMAOS_GRAPHICS_H
 #include "../include/graphics_abi.h"

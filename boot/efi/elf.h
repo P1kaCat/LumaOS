@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * elf.h — Types ELF64 minimaux pour le bootloader
  *

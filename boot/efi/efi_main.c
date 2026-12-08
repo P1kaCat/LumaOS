@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * efi_main.c — Bootloader UEFI LumaOS (Phase 0A + 0B + 7a.2)
  *

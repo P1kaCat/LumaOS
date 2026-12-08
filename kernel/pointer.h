@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_POINTER_H
 #define LUMAOS_POINTER_H
 #include "../include/handoff.h"

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * cpu.c — GDT (7 entries), IDT (+syscall), TSS, PIC, handlers
  * Phase 4: lazy allocation, stack growth, sbrk syscall

@@ -1,4 +1,5 @@
-﻿/* nvme.h — NVMe PCIe SSD Controller Driver
+﻿/* SPDX-License-Identifier: GPL-3.0-only */
+/* nvme.h — NVMe PCIe SSD Controller Driver
  *
  * Phase 7d: NVMe controller initialization, Admin Queue setup and IDENTIFY.
  */

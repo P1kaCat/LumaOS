@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * handoff.h — Structure de handoff bootloader → kernel
  *

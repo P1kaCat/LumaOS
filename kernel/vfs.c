@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* vfs.c - Virtual File System layer (Phase 6)
  *
  * Minimal read-only VFS: open, read, close.

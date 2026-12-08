@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_FRAMEBUFFER_H
 #define LUMAOS_FRAMEBUFFER_H
 #include "../include/handoff.h"

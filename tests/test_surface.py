@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Real surface registry: failure rollback, capabilities and view lifetimes.
 
 QEMU additionally checks real PTE permissions and page-table reclamation.

@@ -1,4 +1,5 @@
-﻿/* ahci.h — AHCI / SATA Controller Driver
+﻿/* SPDX-License-Identifier: GPL-3.0-only */
+/* ahci.h — AHCI / SATA Controller Driver
  *
  * Phase 7c: AHCI HBA detection, port initialization and sector I/O.
  */

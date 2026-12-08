@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include "api.h"
 static struct lumaos_input_event events[LUMAOS_INPUT_BATCH];
 static void check(int ok) { if (!ok) { say("[INPUT9] FAILED\n"); done(1); } }

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* sched.c — Round-robin scheduler + process abstraction + PIT
  * Phase 3: basic process support
  * Phase 4: user memory regions, page cleanup on termination

@@ -40,6 +40,8 @@ Install QEMU for Windows and make sure `qemu-system-x86_64` is available in `PAT
 
 ### OVMF
 
+Supply a matching firmware pair using the [OVMF setup instructions](tools/ovmf/README.md).
+
 Place the UEFI firmware files in:
 
 ```text

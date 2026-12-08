@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #include "mouse.h"
 
 int mouse_decode(struct mouse_decoder *state, uint8_t byte, struct mouse_event *event) {

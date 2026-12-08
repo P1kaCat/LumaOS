@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_MOUSE_H
 #define LUMAOS_MOUSE_H
 #include <stdint.h>

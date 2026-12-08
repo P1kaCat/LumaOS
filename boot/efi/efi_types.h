@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * efi_types.h — Types UEFI pour LumaOS
  *

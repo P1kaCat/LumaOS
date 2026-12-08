@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* vfs.h - Virtual File System layer (Phase 6)
  *
  * Minimal read-only VFS sitting between syscalls and the FAT32 layer.

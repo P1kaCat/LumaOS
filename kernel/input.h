@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef LUMAOS_INPUT_H
 #define LUMAOS_INPUT_H
 #include "../include/input_abi.h"

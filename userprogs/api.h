@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef USER_API_H
 #define USER_API_H
 #include <stdint.h>

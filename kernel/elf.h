@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* elf.h — Minimal ELF64 structures for LumaOS program loader
  *
  * Used by spawn_file() to parse ELF64 executables loaded from FAT32.

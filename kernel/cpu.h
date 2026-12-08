@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /*
  * cpu.h — GDT, IDT, ISR, PIC pour LumaOS (Phase 0C)
  */

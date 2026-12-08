@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* Host substitutes for page allocation and per-process mappings. The registry
  * and all access/lifetime decisions under test are the real kernel/surface.c. */
 #include "../kernel/mem.h"

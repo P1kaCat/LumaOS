@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 name: xHCI Driver Test
 
 on:
@@ -17,7 +18,12 @@ jobs:
       - name: Install toolchain + QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld qemu-system-x86
+          sudo apt-get install -y clang lld qemu-system-x86 ovmf
+
+      - name: Provision OVMF firmware
+        run: |
+          cp /usr/share/OVMF/OVMF_CODE_4M.fd tools/ovmf/OVMF_CODE.fd
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd tools/ovmf/OVMF_VARS.fd
 
       - name: Build
         run: make clean && make

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
 /* xhci.h — xHCI USB Host Controller Driver
  *
  * Phase 7b.1: controller discovery and capability reading.
