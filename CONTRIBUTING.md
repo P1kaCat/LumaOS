@@ -2,42 +2,6 @@
 
 LumaOS is an experimental operating system project focused on building a gaming-first platform from scratch.
 
-## Development Philosophy — AI-First
-
-During the experimental phase, LumaOS is developed primarily with AI assistance. AI is used throughout the development process for:
-
-- Writing and reviewing code
-- Prototyping
-- Explaining low-level concepts
-- Designing system architectures
-- Debugging
-- Generating tests
-- Documentation
-- Research
-- Optimization
-- Development automation
-
-The project creator focuses on:
-
-- Project vision and direction
-- Product and UX/UI direction
-- The gaming experience
-- Functional decisions
-- Testing and validation
-- Roadmap and priorities
-
-This workflow may evolve as the project grows.
-
-## Development Priorities
-
-LumaOS is **not trying to recreate Windows or Linux**.
-
-Every component should answer one question:
-
-> **Does this directly help build a better gaming-focused operating system?**
-
-If the answer is no, the component should be simplified, postponed, or removed.
-
 ## Contributing Code
 
 When contributing code:
@@ -76,8 +40,7 @@ Submit contributions under GPL-3.0-only unless the project explicitly
 documents a different license for the contribution. Submit only material you
 have the right to contribute. When including third-party material, identify
 its origin and license in the pull request, retain its notices, and document
-any proposed exception. Respect third-party intellectual property rights,
-including when using AI-assisted tools.
+any proposed exception. Respect third-party intellectual property rights.
 
 ## Commit Guidelines
 
@@ -111,9 +74,3 @@ When reporting a bug, include:
 - Exact reproduction steps
 - Relevant build output
 - Relevant QEMU output or crash information
-
-## Project Direction
-
-LumaOS is intentionally built around a long-term gaming-first vision: minimal overhead, direct hardware control, fast startup, native gaming APIs, and a console-like user experience.
-
-Contributions that support this direction are especially welcome.

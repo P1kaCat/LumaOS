@@ -10,7 +10,6 @@ Faire tourner les jeux PC modernes, notamment les AAA, avec le moins d'overhead 
 2. **Minimalisme.** Pas de services inutiles. Chaque composant doit justifier son existence par rapport au gaming.
 3. **Identité propre.** L'interface s'inspire de consoles comme la 3DS/Switch mais a sa propre identité audiovisuelle.
 4. **Commencer petit.** D'abord QEMU et du hardware virtuel. Le hardware réel viendra progressivement.
-5. **IA-first.** Le développement est assisté par l'IA pendant la phase expérimentale.
 
 ## Interface
 

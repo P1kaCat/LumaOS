@@ -1,4 +1,4 @@
-# MEMORY.md — LumaOS
+# Notes de développement de LumaOS
 
 ## Cycle de vie des fenetres — 2026-11-10
 
