@@ -276,6 +276,12 @@ jobs:
       - name: Test contiguous DMA page search (host)
         run: python3 tests/test_dma.py
 
+      - name: Test PCI configuration helpers (host)
+        run: python3 tests/test_pci.py
+
+      - name: Test q35 PCIe enumeration (ECAM, root ports)
+        run: python3 tests/test_qemu_q35.py
+
       - name: Test interactive framebuffer console
         run: python3 tests/test_qemu_console.py
 
