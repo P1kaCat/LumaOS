@@ -246,6 +246,32 @@ static void nvme_msix_handler(uint8_t vector, void *ctx) {
     g_msix_seen++;
 }
 
+/* Disable and re-enable the controller with fresh, empty admin queues. Real
+ * drivers enable MSI-X before CC.EN; some device models (QEMU 6.2) only route
+ * the admin completion queue to MSI-X when it was on at enable time. */
+static int nvme_restart_controller(void) {
+    uint64_t bar0 = g_nvme_bar0;
+    nvme_write32(bar0, NVME_REG_CC, nvme_read32(bar0, NVME_REG_CC) & ~NVME_CC_EN);
+    int idle = 0;
+    for (uint32_t i = 0; i < 2000000 && !idle; i++)
+        idle = !(nvme_read32(bar0, NVME_REG_CSTS) & NVME_CSTS_RDY);
+    if (!idle) return -1;
+    volatile uint8_t *asq_p = (volatile uint8_t *)(unsigned long)g_nvme_asq;
+    volatile uint8_t *acq_p = (volatile uint8_t *)(unsigned long)g_nvme_acq;
+    for (int i = 0; i < 4096; i++) { asq_p[i] = 0; acq_p[i] = 0; }
+    g_nvme_sq_tail = 0;
+    g_nvme_cq_head = 0;
+    g_nvme_cq_phase = 1;
+    nvme_write32(bar0, NVME_REG_AQA, (63u << 16) | 63u);
+    nvme_write64(bar0, NVME_REG_ASQ, g_nvme_asq);
+    nvme_write64(bar0, NVME_REG_ACQ, g_nvme_acq);
+    nvme_write32(bar0, NVME_REG_CC, NVME_CC_EN | NVME_CC_CSS_NVM | NVME_CC_MPS_4K |
+                                    NVME_CC_IOSQES_64 | NVME_CC_IOCQES_16);
+    for (uint32_t i = 0; i < 2000000; i++)
+        if (nvme_read32(bar0, NVME_REG_CSTS) & NVME_CSTS_RDY) return 0;
+    return -1;
+}
+
 static int msix_fail(const char *why) {
     serial_puts("[!] MSI7f3 self-test FAILED: ");
     serial_puts(why);
@@ -262,6 +288,10 @@ int nvme_msix_selftest(void) {
     if (vector < 0) return msix_fail("no free vector");
     g_msix_seen = 0;
     if (pci_msix_enable_entry(dev, 0, vector) != 0) { irq_vector_free(vector); return msix_fail("MSI-X entry 0"); }
+    if (nvme_restart_controller() != 0) {
+        pci_msix_disable(dev); irq_vector_free(vector);
+        return msix_fail("controller restart with MSI-X enabled");
+    }
 
     uint64_t id_buf = alloc_page();
     if (!id_buf) { pci_msix_disable(dev); irq_vector_free(vector); return msix_fail("buffer"); }
