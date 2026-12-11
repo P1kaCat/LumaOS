@@ -351,6 +351,18 @@ Commits: `828e808` (ATA+FAT32+VFS+cat), `c4fe2c2` (ELF64 loader + syscall 12), `
 - [x] CORB (Command Outbound Ring Buffer) and RIRB (Response Inbound Ring Buffer) setup and start
 - [x] `[HDA7e] audio controller initialized + CORB/RIRB ready` CI marker
 
+### GPU Driver Infrastructure — ⬜ Not started (Phase 7f)
+Kernel services required by a GPU driver ([LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver)).
+Each step must add a CI marker and host tests, keep 23/23 existing markers on both
+QEMU profiles and keep free pages equal before and after the tests.
+- [ ] 7f.1 Physically contiguous DMA allocation (multi-page, aligned) and release
+- [ ] 7f.1 Device memory mapping with cache attributes (PAT: uncached registers, write-combining apertures)
+- [ ] 7f.2 PCI capability list walking and BAR size probing, 64-bit BARs above 4 GiB
+- [ ] 7f.2 Multi-bus enumeration through PCIe ECAM (MCFG) and bridges, validated on QEMU q35
+- [ ] 7f.3 MSI and MSI-X interrupts with vector allocation and handler registration
+- [ ] 7f.4 Monotonic time API, spinlocks, wait queues and kernel worker threads
+- [ ] 7f.5 Firmware file loading from disk (large files, no 32-bit size limit)
+
 ---
 
 ## Phase 8 — Networking
@@ -441,10 +453,13 @@ Commits: `828e808` (ATA+FAT32+VFS+cat), `c4fe2c2` (ELF64 loader + syscall 12), `
 ## Phase 10 — Gaming
 **Status: ⬜ Not started**
 
-- [ ] Virtual GPU
-- [ ] Graphics driver
-- [ ] Hardware acceleration
-- [ ] Vulkan
+- [ ] Virtual GPU: QEMU virtio-gpu discovery, virtqueues and 2D scanout (first client of Phase 7f)
+- [ ] Graphics driver ([LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver))
+  - [ ] Shared GPU core: video memory, GPU job queue, display and presentation
+  - [ ] NVIDIA module (GeForce GTX 16 to RTX 50), first boot needs a Turing or newer card
+  - [ ] AMD and Intel modules
+- [ ] Hardware acceleration of the compositor and console UI (CPU rendering kept as fallback)
+- [ ] Graphics APIs: Direct3D 11 / 12 and Vulkan side by side (feasibility study first, see [vision](docs/vision.md))
 - [ ] Gaming runtime
 - [ ] Performance management
 - [ ] Game Mode
