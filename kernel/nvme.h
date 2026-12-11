@@ -77,4 +77,8 @@ struct __attribute__((packed)) nvme_id_ctrl {
 /* Discover and initialize NVMe PCIe controller */
 void nvme_init(void);
 
+/* Phase 7f.3: deliver one admin completion through MSI-X entry 0 and check it
+ * arrives on its vector. Needs interrupts enabled. Prints [MSI7f3]; 0 on success. */
+int nvme_msix_selftest(void);
+
 #endif /* LUMAOS_NVME_H */

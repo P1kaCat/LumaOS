@@ -89,6 +89,78 @@ IRQ_ENTRY 17, 49
 IRQ_ENTRY 18, 50
 IRQ_ENTRY 19, 51
 
+/* Phase 7f.3: MSI / MSI-X vectors 64-95 */
+IRQ_ENTRY 64, 64
+IRQ_ENTRY 65, 65
+IRQ_ENTRY 66, 66
+IRQ_ENTRY 67, 67
+IRQ_ENTRY 68, 68
+IRQ_ENTRY 69, 69
+IRQ_ENTRY 70, 70
+IRQ_ENTRY 71, 71
+IRQ_ENTRY 72, 72
+IRQ_ENTRY 73, 73
+IRQ_ENTRY 74, 74
+IRQ_ENTRY 75, 75
+IRQ_ENTRY 76, 76
+IRQ_ENTRY 77, 77
+IRQ_ENTRY 78, 78
+IRQ_ENTRY 79, 79
+IRQ_ENTRY 80, 80
+IRQ_ENTRY 81, 81
+IRQ_ENTRY 82, 82
+IRQ_ENTRY 83, 83
+IRQ_ENTRY 84, 84
+IRQ_ENTRY 85, 85
+IRQ_ENTRY 86, 86
+IRQ_ENTRY 87, 87
+IRQ_ENTRY 88, 88
+IRQ_ENTRY 89, 89
+IRQ_ENTRY 90, 90
+IRQ_ENTRY 91, 91
+IRQ_ENTRY 92, 92
+IRQ_ENTRY 93, 93
+IRQ_ENTRY 94, 94
+IRQ_ENTRY 95, 95
+
+.section .rodata
+.global msi_stub_table
+.align 8
+msi_stub_table:
+    .quad irq64
+    .quad irq65
+    .quad irq66
+    .quad irq67
+    .quad irq68
+    .quad irq69
+    .quad irq70
+    .quad irq71
+    .quad irq72
+    .quad irq73
+    .quad irq74
+    .quad irq75
+    .quad irq76
+    .quad irq77
+    .quad irq78
+    .quad irq79
+    .quad irq80
+    .quad irq81
+    .quad irq82
+    .quad irq83
+    .quad irq84
+    .quad irq85
+    .quad irq86
+    .quad irq87
+    .quad irq88
+    .quad irq89
+    .quad irq90
+    .quad irq91
+    .quad irq92
+    .quad irq93
+    .quad irq94
+    .quad irq95
+.text
+
 /* Syscall gate (int 0x80) */
 .global isr128
 isr128:

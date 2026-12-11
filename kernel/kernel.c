@@ -14,6 +14,7 @@
 #include "apic.h"
 #include "xhci.h"
 #include "ahci.h"
+#include "msi.h"
 #include "nvme.h"
 #include "net.h"
 #include "audio.h"
@@ -396,6 +397,10 @@ void kernel_main(struct lumaos_handoff *ho) {
 
     serial_puts("[+] Interrupts enabled (timer 50Hz + keyboard)\n");
     __asm__ volatile ("sti");
+
+    /* ---- Phase 7f.3: MSI-X delivery (needs interrupts enabled) ---- */
+    msi_readback_selftest();
+    nvme_msix_selftest();
 
     serial_puts("\n[*] Setting up user init (Ring 3)...\n");
 

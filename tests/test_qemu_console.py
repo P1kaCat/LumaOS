@@ -294,6 +294,10 @@ assert 'DMA7f1 self-test FAILED' not in log
 assert re.search(r'\[PCI7f2\] caps \+ BAR sizing OK: .* bar64=[1-9]\d* .* msix=[1-9]\d* .* ecam=off', log), \
     'PCI7f2 self-test missing'
 assert 'PCI7f2 self-test FAILED' not in log
+# Phase 7f.3: MSI programming and a real MSI-X interrupt from the NVMe controller.
+assert '[MSI7f3] MSI programming read back and disabled' in log, 'MSI readback missing'
+assert '[MSI7f3] MSI-X delivery test passed' in log, 'MSI-X delivery missing'
+assert 'MSI7f3 self-test FAILED' not in log and 'MSI7f3 readback FAILED' not in log
 # The shell may print its prompt before the asynchronous startup GFX markers,
 # leaving the subsequently echoed command on a bare line. Require the exact
 # command and its effect rather than requiring the prompt to be adjacent.
@@ -335,6 +339,7 @@ print(f'PASS: 23/23 markers; pages {counts[1]} == {counts[2]}')
 print('PASS: Ring 3 graphics info, isolated surface presentation and ownership')
 print('PASS: [DMA7f1] contiguous DMA, PAT write-combining and uncached device mappings')
 print('PASS: [PCI7f2] capabilities and BAR sizing on the legacy configuration path')
+print('PASS: [MSI7f3] MSI programming readback and MSI-X delivery from the NVMe controller')
 print('PASS: framebuffer output, backspace, help, pid, mem, scroll and preserved title')
 
 assert '[MOUSE9] PS/2 three-byte input enabled' in log

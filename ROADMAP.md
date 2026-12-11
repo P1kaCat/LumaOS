@@ -371,7 +371,11 @@ QEMU profiles and keep free pages equal before and after the tests.
   MSI-X device, ECAM/legacy agreement) + host test of BAR decoding and capability walks.
   Windows QEMU: both profiles 23/23 (ecam=off), pages 7577 == 7577 / 7580 == 7580; q35 test:
   ECAM on, NVMe and xHCI found behind two PCIe root ports, 6 extended capabilities.
-- [ ] 7f.3 MSI and MSI-X interrupts with vector allocation and handler registration
+- [x] 7f.3 MSI and MSI-X interrupts with vector allocation and handler registration
+  Vectors 64-95 with `irq_vector_alloc` handlers and LAPIC EOI; MSI and MSI-X programming (MSI-X
+  table mapped uncached, INTx disabled while enabled). `[MSI7f3]` boot self-tests: MSI programming
+  read back and disabled on AHCI, and a real MSI-X interrupt from an NVMe admin completion
+  (also behind a PCIe root port on q35). Windows QEMU: 23/23, pages 7575 == 7575.
 - [ ] 7f.4 Monotonic time API, spinlocks, wait queues and kernel worker threads
 - [ ] 7f.5 Firmware file loading from disk (large files, no 32-bit size limit)
 

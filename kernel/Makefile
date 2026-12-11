@@ -22,7 +22,7 @@ KERNEL_OBJS := $(BUILD_DIR)/boot.o $(BUILD_DIR)/kernel.o $(BUILD_DIR)/cpu.o \
                $(BUILD_DIR)/user.o $(BUILD_DIR)/init_code.o $(BUILD_DIR)/shell_code.o $(BUILD_DIR)/ata.o \
                $(BUILD_DIR)/fat32.o $(BUILD_DIR)/vfs.o $(BUILD_DIR)/pci.o $(BUILD_DIR)/acpi.o $(BUILD_DIR)/apic.o \
                $(BUILD_DIR)/xhci.o $(BUILD_DIR)/ahci.o $(BUILD_DIR)/nvme.o $(BUILD_DIR)/e1000.o $(BUILD_DIR)/net.o $(BUILD_DIR)/audio.o $(BUILD_DIR)/console.o $(BUILD_DIR)/framebuffer.o $(BUILD_DIR)/mouse.o $(BUILD_DIR)/ps2_mouse.o $(BUILD_DIR)/pointer.o $(BUILD_DIR)/graphics.o $(BUILD_DIR)/input.o $(BUILD_DIR)/surface.o \
-               $(BUILD_DIR)/pagerun.o $(BUILD_DIR)/dma.o $(BUILD_DIR)/pcicfg.o
+               $(BUILD_DIR)/pagerun.o $(BUILD_DIR)/dma.o $(BUILD_DIR)/pcicfg.o $(BUILD_DIR)/msi.o
 
 .PHONY: all clean
 
@@ -37,7 +37,7 @@ $(BUILD_DIR)/kernel.o: kernel.c cpu.h mem.h dma.h sched.h user.h ata.h fat32.h v
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c kernel.c -o $@
 
-$(BUILD_DIR)/cpu.o: surface.h ../include/surface_abi.h ../include/route_abi.h cpu.c cpu.h sched.h mem.h vfs.h user.h apic.h console.h mouse.h graphics.h ../include/input_abi.h ../include/graphics_abi.h ../include/handoff.h
+$(BUILD_DIR)/cpu.o: msi.h pci.h surface.h ../include/surface_abi.h ../include/route_abi.h cpu.c cpu.h sched.h mem.h vfs.h user.h apic.h console.h mouse.h graphics.h ../include/input_abi.h ../include/graphics_abi.h ../include/handoff.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c cpu.c -o $@
 
@@ -105,7 +105,7 @@ $(BUILD_DIR)/ahci.o: ahci.c ahci.h pci.h cpu.h mem.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c ahci.c -o $@
 
-$(BUILD_DIR)/nvme.o: nvme.c nvme.h pci.h cpu.h mem.h
+$(BUILD_DIR)/nvme.o: nvme.c nvme.h pci.h cpu.h mem.h msi.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c nvme.c -o $@
 
@@ -164,3 +164,7 @@ $(BUILD_DIR)/dma.o: dma.c dma.h mem.h ../include/handoff.h
 $(BUILD_DIR)/pcicfg.o: pcicfg.c pcicfg.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c pcicfg.c -o $@
+
+$(BUILD_DIR)/msi.o: msi.c msi.h pci.h apic.h dma.h pcicfg.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(KERNEL_CFLAGS) -c msi.c -o $@
