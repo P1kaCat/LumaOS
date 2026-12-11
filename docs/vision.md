@@ -39,3 +39,15 @@ Compatibilité et performances proches des plateformes existantes tout en suppri
 ## Le problème des drivers
 
 Le support GPU (notamment NVIDIA RTX) est une étape avancée. Ne pas partir du principe qu'on écrit un driver NVIDIA complet immédiatement. Commencer sur QEMU, framebuffer, GPU virtuel.
+
+## Ambition graphique à long terme
+
+Cette section décrit un objectif. Aucun de ces éléments n'est implémenté aujourd'hui, et elle ne change le statut d'aucune fonctionnalité ni d'aucune phase de la [roadmap](../ROADMAP.md).
+
+- Une infrastructure graphique native et indépendante, avec des pilotes GPU propres à LumaOS, notamment pour NVIDIA ([LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver)), puis AMD et Intel.
+- Une prise en charge de Direct3D 11, Direct3D 12 et Vulkan côte à côte, éventuellement au-dessus d'une base GPU commune. La traduction systématique de DirectX vers Vulkan n'est pas imposée.
+- Des couches de traduction réduites lorsque le gain est démontré par des mesures.
+- Un compositeur et une interface console conçus pour l'accélération matérielle, avec le rendu CPU conservé en secours et pour le développement.
+- L'exécution progressive de jeux PC modernes, évaluée jeu par jeu.
+
+L'architecture précise sera décidée après une étude de faisabilité. Toute implémentation destinée à LumaOS doit être indépendante, distribuable légalement et validée dans son propre environnement d'exécution. Aucun code obtenu en traduisant ou en décompilant un pilote propriétaire n'est intégré au projet.
