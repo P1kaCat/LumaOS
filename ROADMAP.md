@@ -351,7 +351,7 @@ Commits: `828e808` (ATA+FAT32+VFS+cat), `c4fe2c2` (ELF64 loader + syscall 12), `
 - [x] CORB (Command Outbound Ring Buffer) and RIRB (Response Inbound Ring Buffer) setup and start
 - [x] `[HDA7e] audio controller initialized + CORB/RIRB ready` CI marker
 
-### GPU Driver Infrastructure — 🔄 In progress (Phase 7f)
+### GPU Driver Infrastructure — ✅ Done (Phase 7f)
 Kernel services required by a GPU driver ([LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver)).
 Each step must add a CI marker and host tests, keep 23/23 existing markers on both
 QEMU profiles and keep free pages equal before and after the tests.
@@ -383,7 +383,13 @@ QEMU profiles and keep free pages equal before and after the tests.
   work queue served by a kernel worker thread (MAX_TASKS 8 -> 12). `[SYNC7f4]` boot self-test:
   lock interrupt state, busy wait, 100 ms sleep, wait timeout, three work items in order on the
   worker thread. Windows QEMU: 23/23, pages 7558 == 7558.
-- [ ] 7f.5 Firmware file loading from disk (large files, no 32-bit size limit)
+- [x] 7f.5 Firmware file loading from disk into non-contiguous physical pages
+  `firmware_load` / `firmware_release` / `firmware_read` with index pages (up to 128 MiB, the whole
+  page allocator); sequential VFS reads now resume from the last cluster instead of walking the
+  chain from the start, and `vfs_size` reports the file size. `[FW7f5]` boot self-test on a
+  generated FWTEST.BIN (196613 bytes, 49 pages): missing file, content, zeroed tail, reads across
+  pages and at the end, all pages returned. Files stay limited by FAT32 and the root directory.
+  Windows QEMU: 23/23, pages 7557 == 7557.
 
 ---
 

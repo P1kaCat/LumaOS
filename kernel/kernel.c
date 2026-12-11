@@ -16,6 +16,7 @@
 #include "ahci.h"
 #include "msi.h"
 #include "ksync.h"
+#include "firmware.h"
 #include "nvme.h"
 #include "net.h"
 #include "audio.h"
@@ -406,6 +407,9 @@ void kernel_main(struct lumaos_handoff *ho) {
 
     /* ---- Phase 7f.4: time, locks, wait queues, worker thread ---- */
     ksync_selftest();
+
+    /* ---- Phase 7f.5: firmware loading ---- */
+    firmware_selftest();
 
     serial_puts("\n[*] Setting up user init (Ring 3)...\n");
 

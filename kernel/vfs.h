@@ -36,6 +36,7 @@ struct vfs_file {
     uint32_t cur_cluster;     /* current cluster in chain (for sequential reads) */
     uint32_t file_size;       /* total file size in bytes */
     uint32_t position;        /* current read offset (0..file_size) */
+    uint32_t cur_index;       /* Phase 7f.5: index of cur_cluster in the chain */
 };
 
 /* Initialize VFS subsystem (clears FD table). Call after fat32_init(). */
@@ -55,5 +56,8 @@ int vfs_close(int fd);
    NOTE: When called from a syscall, the caller MUST validate that
    buf points to valid user-writable memory before calling this. */
 int vfs_read(int fd, void *buf, uint32_t len);
+
+/* Phase 7f.5: size in bytes of an open file, or a negative error. */
+int64_t vfs_size(int fd);
 
 #endif /* LUMAOS_VFS_H */

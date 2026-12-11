@@ -73,7 +73,9 @@ image: kernel bootloader
 # disk : create FAT32 disk image with user programs (Phase 6)
 disk: userprogs
 	@echo "=== Creating FAT32 disk image ==="
-	$(PYTHON) tools/create_disk.py $(DISK_IMG) $(USERPROG_ELF) $(BUILD_DIR)/userprogs/input.elf $(BUILD_DIR)/userprogs/paint.elf $(BUILD_DIR)/userprogs/surftest.elf $(BUILD_DIR)/userprogs/desktop.elf $(BUILD_DIR)/userprogs/multi.elf $(BUILD_DIR)/userprogs/appa.elf $(BUILD_DIR)/userprogs/appb.elf
+	@# Phase 7f.5: firmware loader test file (pattern checked by kernel/firmware.c)
+	$(PYTHON) -c "import sys; n=196613; open(sys.argv[1],'wb').write(bytes(((i*131+(i>>8)*7+0x5A)&0xFF) for i in range(n)))" $(BUILD_DIR)/fwtest.bin
+	$(PYTHON) tools/create_disk.py $(DISK_IMG) $(USERPROG_ELF) $(BUILD_DIR)/userprogs/input.elf $(BUILD_DIR)/userprogs/paint.elf $(BUILD_DIR)/userprogs/surftest.elf $(BUILD_DIR)/userprogs/desktop.elf $(BUILD_DIR)/userprogs/multi.elf $(BUILD_DIR)/userprogs/appa.elf $(BUILD_DIR)/userprogs/appb.elf $(BUILD_DIR)/fwtest.bin
 
 # run : build + QEMU avec OVMF + data disk
 # Empty USB hub is an enumeration fixture; keyboard/mouse stay on PS/2.
