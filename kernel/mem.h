@@ -22,6 +22,10 @@ void page_allocator_init(struct lumaos_handoff *ho);
 uint64_t alloc_page(void);
 void free_page(uint64_t phys);
 uint64_t count_free_pages(void);
+/* Phase 7f.1: physically contiguous pages (0 on failure) and kernel CR3. */
+uint64_t alloc_pages_contig(uint64_t count, uint64_t align_pages);
+void free_pages_contig(uint64_t phys, uint64_t count);
+uint64_t kernel_cr3(void);
 
 /* Phase 4: dynamic page mapping (4KB pages) */
 
@@ -29,6 +33,8 @@ uint64_t count_free_pages(void);
 #define PTE_PRESENT  0x001
 #define PTE_WRITABLE 0x002
 #define PTE_USER     0x004
+#define PTE_PWT      0x008  /* Phase 7f.1: PAT index bit 0 */
+#define PTE_PCD      0x010  /* Phase 7f.1: PAT index bit 1 */
 #define PTE_PS       0x080  /* Page Size bit (2MB in PD, 1GB in PDPT) */
 
 /* map_page: create a 4KB mapping VA → PA in the page tables pointed by cr3.

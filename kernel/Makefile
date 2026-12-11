@@ -21,7 +21,8 @@ KERNEL_OBJS := $(BUILD_DIR)/boot.o $(BUILD_DIR)/kernel.o $(BUILD_DIR)/cpu.o \
                $(BUILD_DIR)/isr.o $(BUILD_DIR)/mem.o $(BUILD_DIR)/sched.o \
                $(BUILD_DIR)/user.o $(BUILD_DIR)/init_code.o $(BUILD_DIR)/shell_code.o $(BUILD_DIR)/ata.o \
                $(BUILD_DIR)/fat32.o $(BUILD_DIR)/vfs.o $(BUILD_DIR)/pci.o $(BUILD_DIR)/acpi.o $(BUILD_DIR)/apic.o \
-               $(BUILD_DIR)/xhci.o $(BUILD_DIR)/ahci.o $(BUILD_DIR)/nvme.o $(BUILD_DIR)/e1000.o $(BUILD_DIR)/net.o $(BUILD_DIR)/audio.o $(BUILD_DIR)/console.o $(BUILD_DIR)/framebuffer.o $(BUILD_DIR)/mouse.o $(BUILD_DIR)/ps2_mouse.o $(BUILD_DIR)/pointer.o $(BUILD_DIR)/graphics.o $(BUILD_DIR)/input.o $(BUILD_DIR)/surface.o
+               $(BUILD_DIR)/xhci.o $(BUILD_DIR)/ahci.o $(BUILD_DIR)/nvme.o $(BUILD_DIR)/e1000.o $(BUILD_DIR)/net.o $(BUILD_DIR)/audio.o $(BUILD_DIR)/console.o $(BUILD_DIR)/framebuffer.o $(BUILD_DIR)/mouse.o $(BUILD_DIR)/ps2_mouse.o $(BUILD_DIR)/pointer.o $(BUILD_DIR)/graphics.o $(BUILD_DIR)/input.o $(BUILD_DIR)/surface.o \
+               $(BUILD_DIR)/pagerun.o $(BUILD_DIR)/dma.o
 
 .PHONY: all clean
 
@@ -32,7 +33,7 @@ $(KERNEL_BIN): $(KERNEL_OBJS) linker.ld
 	$(LD) $(KERNEL_LDFLAGS) -o $@ $(KERNEL_OBJS)
 	@echo "Kernel built: $@"
 
-$(BUILD_DIR)/kernel.o: kernel.c cpu.h mem.h sched.h user.h ata.h fat32.h vfs.h pci.h acpi.h apic.h xhci.h ahci.h nvme.h net.h audio.h console.h framebuffer.h pointer.h mouse.h graphics.h ../include/input_abi.h ../include/graphics_abi.h ../include/handoff.h
+$(BUILD_DIR)/kernel.o: kernel.c cpu.h mem.h dma.h sched.h user.h ata.h fat32.h vfs.h pci.h acpi.h apic.h xhci.h ahci.h nvme.h net.h audio.h console.h framebuffer.h pointer.h mouse.h graphics.h ../include/input_abi.h ../include/graphics_abi.h ../include/handoff.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c kernel.c -o $@
 
@@ -44,7 +45,7 @@ $(BUILD_DIR)/isr.o: isr.S cpu.h sched.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(ASM_FLAGS) -c isr.S -o $@
 
-$(BUILD_DIR)/mem.o: mem.c mem.h ../include/handoff.h
+$(BUILD_DIR)/mem.o: mem.c mem.h pagerun.h ../include/handoff.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c mem.c -o $@
 
@@ -151,3 +152,11 @@ $(BUILD_DIR)/input.o: input.c input.h ../include/input_abi.h
 $(BUILD_DIR)/surface.o: surface.c surface.h mem.h sched.h graphics.h ../include/surface_abi.h ../include/route_abi.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c surface.c -o $@
+
+$(BUILD_DIR)/pagerun.o: pagerun.c pagerun.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(KERNEL_CFLAGS) -c pagerun.c -o $@
+
+$(BUILD_DIR)/dma.o: dma.c dma.h mem.h ../include/handoff.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(KERNEL_CFLAGS) -c dma.c -o $@

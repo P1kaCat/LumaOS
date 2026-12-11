@@ -273,6 +273,9 @@ jobs:
           echo ""
           echo "All boot markers found — LumaOS boots correctly in QEMU."
 
+      - name: Test contiguous DMA page search (host)
+        run: python3 tests/test_dma.py
+
       - name: Test interactive framebuffer console
         run: python3 tests/test_qemu_console.py
 
