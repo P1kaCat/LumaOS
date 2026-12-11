@@ -301,6 +301,9 @@ assert 'MSI7f3 self-test FAILED' not in log and 'MSI7f3 readback FAILED' not in 
 # Phase 7f.4: TSC time, spinlocks, wait queues and the kernel worker thread.
 assert '[SYNC7f4] time + spinlock + wait queue + worker thread test passed' in log, 'SYNC7f4 self-test missing'
 assert 'SYNC7f4 self-test FAILED' not in log
+# Phase 7f.5: firmware file loaded into pages, verified and released.
+assert '[FW7f5] firmware load test passed' in log, 'FW7f5 self-test missing'
+assert 'FW7f5 self-test FAILED' not in log
 # The shell may print its prompt before the asynchronous startup GFX markers,
 # leaving the subsequently echoed command on a bare line. Require the exact
 # command and its effect rather than requiring the prompt to be adjacent.
@@ -344,6 +347,7 @@ print('PASS: [DMA7f1] contiguous DMA, PAT write-combining and uncached device ma
 print('PASS: [PCI7f2] capabilities and BAR sizing on the legacy configuration path')
 print('PASS: [MSI7f3] MSI programming readback and MSI-X delivery from the NVMe controller')
 print('PASS: [SYNC7f4] TSC time, spinlocks, wait queue timeout and ordered work on a kernel thread')
+print('PASS: [FW7f5] firmware file loaded into pages, content verified, pages returned')
 print('PASS: framebuffer output, backspace, help, pid, mem, scroll and preserved title')
 
 assert '[MOUSE9] PS/2 three-byte input enabled' in log

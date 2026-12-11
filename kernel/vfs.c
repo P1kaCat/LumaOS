@@ -97,6 +97,7 @@ int vfs_open(const char *path) {
             fd_table[fd].start_cluster =
                 ((uint32_t)entry.cluster_hi << 16) | entry.cluster_lo;
             fd_table[fd].cur_cluster = fd_table[fd].start_cluster;
+            fd_table[fd].cur_index = 0;
             fd_table[fd].file_size = entry.file_size;
             fd_table[fd].position = 0;
             return fd;
@@ -136,9 +137,15 @@ int vfs_read(int fd, void *buf, uint32_t len) {
     uint32_t clusters_to_skip = f->position / cluster_size;
     uint32_t offset_in_cluster = f->position % cluster_size;
 
-    /* Walk cluster chain to the right cluster */
+    /* Walk cluster chain to the right cluster. Phase 7f.5: sequential reads
+     * resume from the cluster reached by the previous read instead of the start. */
     uint32_t cluster = f->start_cluster;
-    for (uint32_t i = 0; i < clusters_to_skip; i++) {
+    uint32_t index = 0;
+    if (f->cur_cluster && f->cur_index <= clusters_to_skip) {
+        cluster = f->cur_cluster;
+        index = f->cur_index;
+    }
+    for (; index < clusters_to_skip; index++) {
         cluster = fat32_next_cluster(cluster);
         if (cluster == 0) return bytes_read;  /* unexpected end of chain */
     }
@@ -160,9 +167,20 @@ int vfs_read(int fd, void *buf, uint32_t len) {
         if (bytes_read < len) {
             cluster = fat32_next_cluster(cluster);
             if (cluster == 0) break;  /* end of chain — stop reading */
+            index++;
         }
     }
 
+    if (cluster) {
+        f->cur_cluster = cluster;
+        f->cur_index = index;
+    }
     f->position += bytes_read;
     return bytes_read;
+}
+
+int64_t vfs_size(int fd) {
+    if (fd < 0 || fd >= VFS_MAX_OPEN || !fd_table[fd].in_use)
+        return VFS_ERR_BAD_FD;
+    return fd_table[fd].file_size;
 }
