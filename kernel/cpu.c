@@ -4,6 +4,7 @@
  * Phase 4: lazy allocation, stack growth, sbrk syscall
  * Phase 5: keyboard ASCII, read/sleep/yield/getpages syscalls, error handling
  */
+#include "msi.h"
 #include "cpu.h"
 #include "sched.h"
 #include "mem.h"
@@ -198,6 +199,7 @@ extern void irq12(void); extern void irq13(void); extern void irq14(void);
 extern void irq15(void);
 extern void irq16(void);  extern void irq17(void);  extern void irq18(void);  extern void irq19(void);
 extern void isr128(void);
+extern void *msi_stub_table[32];  /* Phase 7f.3: vectors 64-95 */
 
 static void idt_set_entry(int i, void *handler, uint8_t flags) {
     uint64_t addr = (uint64_t)handler;
@@ -232,6 +234,10 @@ void idt_init(void) {
     void (*pci_irq_stubs[4])(void) = { irq16, irq17, irq18, irq19 };
     for (int i = 0; i < 4; i++)
         idt_set_entry(48 + i, pci_irq_stubs[i], 0x8E);
+
+    /* Phase 7f.3: MSI / MSI-X vectors 64-95 */
+    for (int i = 0; i < 32; i++)
+        idt_set_entry(64 + i, msi_stub_table[i], 0x8E);
 
     idt_set_entry(128, isr128, 0xEE);
     __asm__ volatile ("lidt %0" : : "m"(idtr));
@@ -733,6 +739,10 @@ void isr_handler(struct registers *regs) {
 }
 
 void irq_handler(struct registers *regs) {
+    if (regs->int_no >= MSI_VECTOR_BASE && regs->int_no < MSI_VECTOR_BASE + MSI_VECTOR_COUNT) {
+        msi_dispatch((uint8_t)regs->int_no);  /* Phase 7f.3 */
+        return;
+    }
     uint8_t irq = regs->int_no - 32;
     irq_default_handler(irq);
 }

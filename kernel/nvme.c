@@ -3,6 +3,7 @@
  *
  * Phase 7d: NVMe controller initialization, Admin Queue setup and IDENTIFY.
  */
+#include "msi.h"
 #include "nvme.h"
 #include "cpu.h"
 #include "mem.h"
@@ -234,4 +235,71 @@ void nvme_init(void) {
     }
 
     serial_puts("[NVME7d] controller initialized + admin queue ready\n");
+}
+
+/* ===== Phase 7f.3: MSI-X delivery self-test ===== */
+
+static volatile uint32_t g_msix_seen;
+
+static void nvme_msix_handler(uint8_t vector, void *ctx) {
+    (void)vector; (void)ctx;
+    g_msix_seen++;
+}
+
+static int msix_fail(const char *why) {
+    serial_puts("[!] MSI7f3 self-test FAILED: ");
+    serial_puts(why);
+    serial_puts("\n");
+    return -1;
+}
+
+int nvme_msix_selftest(void) {
+    char buf[32];
+    struct pci_device *dev = pci_find_class(0x01, 0x08, 0x02);
+    if (!dev || !g_nvme_asq || !g_nvme_acq) return msix_fail("no initialized NVMe controller");
+    if (!dev->cap_msix) return msix_fail("NVMe has no MSI-X capability");
+    int vector = irq_vector_alloc(nvme_msix_handler, 0);
+    if (vector < 0) return msix_fail("no free vector");
+    g_msix_seen = 0;
+    if (pci_msix_enable_entry(dev, 0, vector) != 0) { irq_vector_free(vector); return msix_fail("MSI-X entry 0"); }
+
+    uint64_t id_buf = alloc_page();
+    if (!id_buf) { pci_msix_disable(dev); irq_vector_free(vector); return msix_fail("buffer"); }
+    struct nvme_sqe *sq = (struct nvme_sqe *)(unsigned long)g_nvme_asq;
+    struct nvme_sqe *cmd = &sq[g_nvme_sq_tail];
+    uint8_t *raw = (uint8_t *)cmd;
+    for (int i = 0; i < 64; i++) raw[i] = 0;
+    cmd->opcode = NVME_ADMIN_IDENTIFY;
+    cmd->cid = 2;
+    cmd->prp1 = id_buf;
+    cmd->cdw10 = 1;  /* Identify Controller */
+    g_nvme_sq_tail = (g_nvme_sq_tail + 1) % 64;
+    nvme_write32(g_nvme_bar0, 0x1000, g_nvme_sq_tail);
+
+    /* The admin completion queue signals MSI-X entry 0. Wait up to ~4 s of timer ticks. */
+    for (int t = 0; t < 200 && !g_msix_seen; t++) __asm__ volatile ("hlt" ::: "memory");
+    uint32_t seen = g_msix_seen;
+    uint64_t hits = irq_vector_count(vector);
+
+    /* Consume the completion so the admin queue stays consistent for later users. */
+    struct nvme_cqe *cq = (struct nvme_cqe *)(unsigned long)g_nvme_acq;
+    int completed = 0;
+    for (uint32_t i = 0; i < 1000000 && !completed; i++)
+        completed = (cq[g_nvme_cq_head].status & 1) == g_nvme_cq_phase;
+    if (completed) {
+        g_nvme_cq_head = (g_nvme_cq_head + 1) % 64;
+        if (g_nvme_cq_head == 0) g_nvme_cq_phase ^= 1;
+        nvme_write32(g_nvme_bar0, 0x1000 + (1u << (2 + g_nvme_dstrd)), g_nvme_cq_head);
+    }
+    pci_msix_mask_entry(dev, 0, 1);
+    pci_msix_disable(dev);
+    irq_vector_free(vector);
+    free_page(id_buf);
+
+    if (!completed) return msix_fail("admin command did not complete");
+    if (!seen || !hits) return msix_fail("no interrupt on the MSI-X vector");
+    serial_puts("[MSI7f3] MSI-X delivery test passed: NVMe admin completion on vector ");
+    serial_puts(uitoa_local((uint64_t)vector, buf));
+    serial_puts("\n");
+    return 0;
 }

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Boot LumaOS on QEMU q35 (PCIe, ACPI MCFG) and check Phase 7f.2 enumeration:
+"""Boot LumaOS on QEMU q35 (PCIe, ACPI MCFG) and check Phase 7f.2 enumeration
+(and the Phase 7f.3 MSI-X interrupt from the NVMe behind a root port):
 ECAM configuration access, devices behind a PCIe root port, capabilities and
 extended capabilities, and BAR sizing.
 
@@ -41,7 +42,7 @@ try:
     while time.time() < deadline:
         time.sleep(1)
         log = serial.read_text(encoding='utf-8', errors='replace') if serial.exists() else ''
-        if '[PCI7f2]' in log or 'PCI7f2 self-test FAILED' in log or process.poll() is not None:
+        if '[MSI7f3] MSI-X delivery' in log or 'FAILED' in log or process.poll() is not None:
             break
 finally:
     if process.poll() is None:
@@ -63,5 +64,8 @@ assert buses >= 3 and bridges >= 2 and behind >= 2, (buses, bridges, behind)
 assert bar64 >= 2 and msix >= 2 and pcie >= 4 and ext >= 1, (bar64, msix, pcie, ext)
 assert re.search(r'\[PCI\] 0[1-9A-F]:00\.0 vendor=1B36 device=0010 ', log), 'NVMe behind a root port not found'
 assert re.search(r'\[PCI\] 0[1-9A-F]:00\.0 vendor=1B36 device=000D ', log), 'xHCI behind a root port not found'
+assert 'MSI7f3 self-test FAILED' not in log
+assert '[MSI7f3] MSI-X delivery test passed' in log, 'MSI-X delivery behind a PCIe root port missing'
+print('PASS: q35 MSI-X delivery from the NVMe behind a PCIe root port')
 print(f'PASS: q35 ECAM enumeration; buses={buses} bridges={bridges} behind-bridge={behind} '
       f'bar64={bar64} msi={msi} msix={msix} pcie={pcie} ext-caps={ext}')
