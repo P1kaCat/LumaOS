@@ -15,6 +15,7 @@
 #include "xhci.h"
 #include "ahci.h"
 #include "msi.h"
+#include "ksync.h"
 #include "nvme.h"
 #include "net.h"
 #include "audio.h"
@@ -394,6 +395,7 @@ void kernel_main(struct lumaos_handoff *ho) {
     task_create(task1_main, 1);
     task_create(task2_main, 2);
     pit_init(50);
+    time_init();  /* Phase 7f.4: calibrate the TSC (interrupts still off) */
 
     serial_puts("[+] Interrupts enabled (timer 50Hz + keyboard)\n");
     __asm__ volatile ("sti");
@@ -401,6 +403,9 @@ void kernel_main(struct lumaos_handoff *ho) {
     /* ---- Phase 7f.3: MSI-X delivery (needs interrupts enabled) ---- */
     msi_readback_selftest();
     nvme_msix_selftest();
+
+    /* ---- Phase 7f.4: time, locks, wait queues, worker thread ---- */
+    ksync_selftest();
 
     serial_puts("\n[*] Setting up user init (Ring 3)...\n");
 
