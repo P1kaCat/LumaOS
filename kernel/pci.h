@@ -64,6 +64,14 @@ struct pci_device {
     uint8_t  num_bars;      /* number of valid BARs (6 for normal, 2 for bridge) */
     uint8_t  irq_line;      /* IRQ line (from config space, not routed yet) */
     uint8_t  irq_pin;       /* IRQ pin: 0=none, 1=INTA, 2=INTB, 3=INTC, 4=INTD */
+    /* Phase 7f.2: decoded BARs and capabilities */
+    uint64_t bar_base[6];   /* decoded base address (0 = unassigned or unused) */
+    uint64_t bar_size[6];   /* size from BAR sizing (0 = unimplemented) */
+    uint8_t  bar_flags[6];  /* PCI_BAR_* flags from pcicfg.h */
+    uint8_t  cap_msi;       /* config offset of the MSI capability, 0 = absent */
+    uint8_t  cap_msix;      /* config offset of the MSI-X capability, 0 = absent */
+    uint8_t  cap_pcie;      /* config offset of the PCI Express capability, 0 = absent */
+    uint16_t ext_caps;      /* PCIe extended capabilities found (ECAM only) */
 };
 
 /* ===== API ===== */
@@ -98,6 +106,13 @@ struct pci_device *pci_find_class(uint8_t base_class, uint8_t subclass, uint8_t 
 
 /* Get number of detected PCI devices. */
 int pci_device_count(void);
+
+/* Phase 7f.2: extended configuration space (offsets up to 0xFFF through ECAM;
+ * returns 0xFFFFFFFF beyond 0xFF without ECAM) and capability lookup. */
+uint32_t pci_config_read32_ext(uint8_t bus, uint8_t dev, uint8_t func, uint16_t offset);
+void pci_config_write32_ext(uint8_t bus, uint8_t dev, uint8_t func, uint16_t offset, uint32_t val);
+int pci_ecam_enabled(void);
+int pci_find_capability(const struct pci_device *dev, uint8_t cap_id);
 
 /* ===== Phase 7a.4: PCI Interrupt Routing ===== */
 

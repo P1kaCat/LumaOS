@@ -363,8 +363,14 @@ QEMU profiles and keep free pages equal before and after the tests.
   (3000 randomized comparisons). Windows QEMU: both profiles 23/23, pages 7583 == 7583 / 7586 == 7586.
   Known limits: device memory below 4 GiB stays reachable through the write-back identity map
   (to restrict later); the window is allocated linearly; DMA pages come from the first 128 MiB.
-- [ ] 7f.2 PCI capability list walking and BAR size probing, 64-bit BARs above 4 GiB
-- [ ] 7f.2 Multi-bus enumeration through PCIe ECAM (MCFG) and bridges, validated on QEMU q35
+- [x] 7f.2 PCI capability list walking (MSI, MSI-X, PCI Express, PCIe extended capabilities)
+  and BAR size probing, including 64-bit BARs above 4 GiB
+- [x] 7f.2 Multi-bus enumeration through PCIe ECAM (MCFG) and PCI-to-PCI bridges, validated on QEMU q35
+  ACPI is parsed before PCI; ECAM buses are mapped uncached on demand; legacy 0xCF8 access remains
+  the fallback. `[PCI7f2]` boot self-test (power-of-two, aligned BARs, at least one 64-bit BAR and one
+  MSI-X device, ECAM/legacy agreement) + host test of BAR decoding and capability walks.
+  Windows QEMU: both profiles 23/23 (ecam=off), pages 7577 == 7577 / 7580 == 7580; q35 test:
+  ECAM on, NVMe and xHCI found behind two PCIe root ports, 6 extended capabilities.
 - [ ] 7f.3 MSI and MSI-X interrupts with vector allocation and handler registration
 - [ ] 7f.4 Monotonic time API, spinlocks, wait queues and kernel worker threads
 - [ ] 7f.5 Firmware file loading from disk (large files, no 32-bit size limit)

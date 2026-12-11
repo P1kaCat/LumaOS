@@ -290,6 +290,10 @@ assert not missing, missing
 # Phase 7f.1 boot self-test, checked apart from the 23 historical markers.
 assert '[DMA7f1] contiguous DMA + PAT WC/UC mapping test passed' in log, 'DMA7f1 self-test missing'
 assert 'DMA7f1 self-test FAILED' not in log
+# Phase 7f.2: capabilities and BAR sizing on the legacy (i440FX) configuration path.
+assert re.search(r'\[PCI7f2\] caps \+ BAR sizing OK: .* bar64=[1-9]\d* .* msix=[1-9]\d* .* ecam=off', log), \
+    'PCI7f2 self-test missing'
+assert 'PCI7f2 self-test FAILED' not in log
 # The shell may print its prompt before the asynchronous startup GFX markers,
 # leaving the subsequently echoed command on a bare line. Require the exact
 # command and its effect rather than requiring the prompt to be adjacent.
@@ -330,6 +334,7 @@ assert after[w*40*3:].count(b'\xff\xff\xff') > 1000, 'screen output missing'
 print(f'PASS: 23/23 markers; pages {counts[1]} == {counts[2]}')
 print('PASS: Ring 3 graphics info, isolated surface presentation and ownership')
 print('PASS: [DMA7f1] contiguous DMA, PAT write-combining and uncached device mappings')
+print('PASS: [PCI7f2] capabilities and BAR sizing on the legacy configuration path')
 print('PASS: framebuffer output, backspace, help, pid, mem, scroll and preserved title')
 
 assert '[MOUSE9] PS/2 three-byte input enabled' in log

@@ -188,15 +188,17 @@ void kernel_main(struct lumaos_handoff *ho) {
     }
     serial_puts("  [+] Dynamic mapping test pages freed\n");
 
-    /* ---- Phase 7a.1: PCI bus enumeration ---- */
-    serial_puts("\n[*] Enumerating PCI bus...\n");
     /* ---- Phase 7f.1: contiguous DMA memory + device memory mapping ---- */
     dma_selftest(ho);
 
+    /* ---- Phase 7a.2: ACPI table parsing ---- */
+    /* Phase 7f.2: ACPI runs before PCI so enumeration can use the MCFG (ECAM) table. */
+    acpi_init(ho->rsdp);
+
+    /* ---- Phase 7a.1: PCI bus enumeration ---- */
+    serial_puts("\n[*] Enumerating PCI bus...\n");
     pci_init();
 
-    /* ---- Phase 7a.2: ACPI table parsing ---- */
-    acpi_init(ho->rsdp);
 
     /* ---- Phase 7a.3: Local APIC + I/O APIC ---- */
     apic_init();

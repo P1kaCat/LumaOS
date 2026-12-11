@@ -2,7 +2,8 @@
 /* pci.c — PCI bus enumeration (Phase 7a.1)
  *
  * Read-only PCI configuration space access via I/O ports 0xCF8/0xCFC.
- * Enumerates bus 0 only (QEMU i440FX has a single PCI bus).
+ * Phase 7f.2: every bus reachable through PCI-to-PCI bridges, ECAM (MCFG)
+ * when the platform provides it, capability lists and BAR sizing.
  *
  * Config space access:
  *   outl(0xCF8, 0x80000000 | (bus<<16) | (dev<<11) | (func<<8) | (offset&0xFC))
@@ -27,6 +28,8 @@
 #include "cpu.h"
 #include "apic.h"
 #include "acpi.h"  /* serial_puts, inb/outb, inl/outl */
+#include "dma.h"   /* Phase 7f.2: mmio_map for ECAM */
+#include "pcicfg.h"
 
 /* ===== Device table ===== */
 static struct pci_device pci_devices[PCI_MAX_DEVICES];
@@ -61,14 +64,73 @@ static char *uxtoa_pad(uint64_t n, char *buf, int width) {
 
 /* ===== Config space access ===== */
 
-uint32_t pci_config_read32(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset) {
-    uint32_t addr = 0x80000000u
-                  | ((uint32_t)bus  << 16)
-                  | ((uint32_t)dev  << 11)
-                  | ((uint32_t)func << 8)
-                  | ((uint32_t)offset & 0xFCu);
-    outl(PCI_CONFIG_ADDR, addr);
+static uint32_t legacy_addr(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset) {
+    return 0x80000000u | ((uint32_t)bus << 16) | ((uint32_t)dev << 11)
+         | ((uint32_t)func << 8) | ((uint32_t)offset & 0xFCu);
+}
+
+static uint32_t legacy_read32(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset) {
+    outl(PCI_CONFIG_ADDR, legacy_addr(bus, dev, func, offset));
     return inl(PCI_CONFIG_DATA);
+}
+
+static void legacy_write32(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset, uint32_t val) {
+    outl(PCI_CONFIG_ADDR, legacy_addr(bus, dev, func, offset));
+    outl(PCI_CONFIG_DATA, val);
+}
+
+/* Phase 7f.2: PCIe ECAM (memory-mapped configuration, ACPI MCFG). Each bus is
+ * mapped uncached (1 MiB) in the kernel MMIO window on first use. */
+static uint64_t ecam_base;
+static uint8_t  ecam_start, ecam_end;
+static int      ecam_on;
+static volatile uint8_t *ecam_bus_va[256];
+
+static volatile uint8_t *ecam_ptr(uint8_t bus, uint8_t dev, uint8_t func, uint16_t offset) {
+    if (!ecam_on || bus < ecam_start || bus > ecam_end) return 0;
+    if (!ecam_bus_va[bus]) {
+        void *va = mmio_map(ecam_base + ((uint64_t)bus << 20), 1u << 20, MMIO_UC);
+        if (!va) return 0;
+        ecam_bus_va[bus] = (volatile uint8_t *)va;
+    }
+    return ecam_bus_va[bus] + (((uint32_t)dev & 31u) << 15) + (((uint32_t)func & 7u) << 12)
+         + ((uint32_t)offset & 0xFFCu);
+}
+
+static void pci_ecam_init(void) {
+    ecam_on = 0;
+    if (!g_acpi_mcfg) return;
+    uint8_t *p = (uint8_t *)g_acpi_mcfg + sizeof(struct acpi_mcfg);
+    uint8_t *end = (uint8_t *)g_acpi_mcfg + g_acpi_mcfg->header.length;
+    for (int n = 0; n < 16 && p + 16 <= end; n++, p += 16) {
+        struct acpi_mcfg_allocation *a = (struct acpi_mcfg_allocation *)p;
+        if (a->base_address && a->pci_segment_group == 0 && a->start_bus_number <= a->end_bus_number) {
+            ecam_base = a->base_address;  /* address of bus 0 in this segment */
+            ecam_start = a->start_bus_number;
+            ecam_end = a->end_bus_number;
+            ecam_on = 1;
+            return;
+        }
+    }
+}
+
+int pci_ecam_enabled(void) { return ecam_on; }
+
+uint32_t pci_config_read32_ext(uint8_t bus, uint8_t dev, uint8_t func, uint16_t offset) {
+    volatile uint8_t *p = ecam_ptr(bus, dev, func, offset);
+    if (p) return *(volatile uint32_t *)p;
+    if (offset > 0xFF) return 0xFFFFFFFFu;
+    return legacy_read32(bus, dev, func, (uint8_t)offset);
+}
+
+void pci_config_write32_ext(uint8_t bus, uint8_t dev, uint8_t func, uint16_t offset, uint32_t val) {
+    volatile uint8_t *p = ecam_ptr(bus, dev, func, offset);
+    if (p) { *(volatile uint32_t *)p = val; return; }
+    if (offset <= 0xFF) legacy_write32(bus, dev, func, (uint8_t)offset, val);
+}
+
+uint32_t pci_config_read32(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset) {
+    return pci_config_read32_ext(bus, dev, func, offset);
 }
 
 uint16_t pci_config_read16(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset) {
@@ -84,29 +146,15 @@ uint8_t pci_config_read8(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset)
 /* ===== Config space write ===== */
 
 void pci_config_write16(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset, uint16_t val) {
-    uint32_t addr = 0x80000000u
-                  | ((uint32_t)bus  << 16)
-                  | ((uint32_t)dev  << 11)
-                  | ((uint32_t)func << 8)
-                  | ((uint32_t)offset & 0xFCu);
-    outl(PCI_CONFIG_ADDR, addr);
-    /* For 16-bit write, we need to read-modify-write the 32-bit dword */
-    uint32_t cur = inl(PCI_CONFIG_DATA);
+    /* For 16-bit write, read-modify-write the 32-bit dword */
+    uint32_t cur = pci_config_read32(bus, dev, func, offset);
     uint32_t shift = (offset & 2) * 8;
     uint32_t mask = 0xFFFFu << shift;
-    uint32_t newval = (cur & ~mask) | ((uint32_t)val << shift);
-    outl(PCI_CONFIG_ADDR, addr);
-    outl(PCI_CONFIG_DATA, newval);
+    pci_config_write32_ext(bus, dev, func, offset, (cur & ~mask) | ((uint32_t)val << shift));
 }
 
 void pci_config_write32(uint8_t bus, uint8_t dev, uint8_t func, uint8_t offset, uint32_t val) {
-    uint32_t addr = 0x80000000u
-                  | ((uint32_t)bus  << 16)
-                  | ((uint32_t)dev  << 11)
-                  | ((uint32_t)func << 8)
-                  | ((uint32_t)offset & 0xFCu);
-    outl(PCI_CONFIG_ADDR, addr);
-    outl(PCI_CONFIG_DATA, val);
+    pci_config_write32_ext(bus, dev, func, offset, val);
 }
 
 void pci_enable_device(struct pci_device *dev) {
@@ -173,7 +221,20 @@ static void pci_print_device(const struct pci_device *d) {
         serial_puts(" line");
         serial_puts(uitoa(d->irq_line, buf));
     }
+    if (d->cap_msi) serial_puts(" MSI");
+    if (d->cap_msix) serial_puts(" MSI-X");
+    if (d->cap_pcie) serial_puts(" PCIe");
     serial_puts("\n");
+    for (int i = 0; i < 6; i++) {
+        if (!d->bar_size[i]) continue;
+        serial_puts("      BAR"); serial_puts(uitoa(i, buf));
+        serial_puts(d->bar_flags[i] & PCI_BAR_IO ? " io  0x" : " mem 0x");
+        serial_puts(uxtoa(d->bar_base[i], buf));
+        serial_puts(" size 0x"); serial_puts(uxtoa(d->bar_size[i], buf));
+        if (d->bar_flags[i] & PCI_BAR_64) serial_puts(" 64-bit");
+        if (d->bar_flags[i] & PCI_BAR_PREFETCH) serial_puts(" prefetch");
+        serial_puts("\n");
+    }
 }
 
 /* ===== Enumeration ===== */
@@ -181,6 +242,69 @@ static void pci_print_device(const struct pci_device *d) {
 /* Check if a device is present at the given bus/device/function. */
 static int pci_probe(uint8_t bus, uint8_t dev, uint8_t func) {
     return pci_config_read16(bus, dev, func, PCI_OFFSET_VENDOR) != PCI_VENDOR_INVALID;
+}
+
+/* ===== Phase 7f.2: BAR sizing and capabilities ===== */
+
+static uint8_t cfg_image[4096];  /* configuration image of the device being read */
+
+static void pci_size_bars(struct pci_device *d) {
+    for (int i = 0; i < 6; i++) { d->bar_base[i] = 0; d->bar_size[i] = 0; d->bar_flags[i] = 0; }
+    if (!d->num_bars) return;
+    uint8_t bus = d->bus, dev = d->device, func = d->func;
+    uint64_t rflags;
+    __asm__ volatile ("pushfq; pop %0; cli" : "=r"(rflags) : : "memory");
+    /* Decoding is disabled while a BAR holds all ones, then restored. */
+    uint16_t cmd = pci_config_read16(bus, dev, func, PCI_OFFSET_COMMAND);
+    pci_config_write16(bus, dev, func, PCI_OFFSET_COMMAND, cmd & ~(PCI_CMD_IO_SPACE | PCI_CMD_MEMORY_SPACE));
+    for (int i = 0; i < d->num_bars; i++) {
+        uint8_t off = (uint8_t)(PCI_OFFSET_BAR0 + i * 4);
+        uint32_t lo = d->bars[i];
+        int io = lo & 1;
+        int is64 = !io && ((lo >> 1) & 3) == 2 && i + 1 < d->num_bars;
+        pci_config_write32(bus, dev, func, off, 0xFFFFFFFFu);
+        uint32_t mlo = pci_config_read32(bus, dev, func, off);
+        pci_config_write32(bus, dev, func, off, lo);
+        uint32_t hi = 0, mhi = 0;
+        if (is64) {
+            hi = d->bars[i + 1];
+            pci_config_write32(bus, dev, func, (uint8_t)(off + 4), 0xFFFFFFFFu);
+            mhi = pci_config_read32(bus, dev, func, (uint8_t)(off + 4));
+            pci_config_write32(bus, dev, func, (uint8_t)(off + 4), hi);
+        }
+        uint64_t size = pcicfg_bar_size(mlo, mhi, io, is64);
+        if (size) {
+            d->bar_size[i] = size;
+            d->bar_base[i] = io ? (uint64_t)(lo & ~0x3u) : ((uint64_t)(lo & ~0xFu) | ((uint64_t)hi << 32));
+            d->bar_flags[i] = (uint8_t)((io ? PCI_BAR_IO : 0) | (is64 ? PCI_BAR_64 : 0)
+                                       | (!io && (lo & 8) ? PCI_BAR_PREFETCH : 0));
+        }
+        if (is64) { d->bar_flags[i + 1] = PCI_BAR_UPPER; i++; }
+    }
+    pci_config_write16(bus, dev, func, PCI_OFFSET_COMMAND, cmd);
+    if (rflags & 0x200) __asm__ volatile ("sti" ::: "memory");
+}
+
+static void pci_read_caps(struct pci_device *d) {
+    int limit = ecam_ptr(d->bus, d->device, d->func, 0) ? 4096 : 256;
+    for (int off = 0; off < 4096; off += 4) {
+        uint32_t v = off < limit ? pci_config_read32_ext(d->bus, d->device, d->func, (uint16_t)off) : 0;
+        cfg_image[off] = (uint8_t)v; cfg_image[off + 1] = (uint8_t)(v >> 8);
+        cfg_image[off + 2] = (uint8_t)(v >> 16); cfg_image[off + 3] = (uint8_t)(v >> 24);
+    }
+    d->cap_msi = (uint8_t)pcicfg_find_cap(cfg_image, PCI_CAP_ID_MSI);
+    d->cap_msix = (uint8_t)pcicfg_find_cap(cfg_image, PCI_CAP_ID_MSIX);
+    d->cap_pcie = (uint8_t)pcicfg_find_cap(cfg_image, PCI_CAP_ID_PCIE);
+    d->ext_caps = limit == 4096 ? (uint16_t)pcicfg_count_ext_caps(cfg_image) : 0;
+}
+
+int pci_find_capability(const struct pci_device *dev, uint8_t cap_id) {
+    for (int off = 0; off < 256; off += 4) {
+        uint32_t v = pci_config_read32(dev->bus, dev->device, dev->func, (uint8_t)off);
+        cfg_image[off] = (uint8_t)v; cfg_image[off + 1] = (uint8_t)(v >> 8);
+        cfg_image[off + 2] = (uint8_t)(v >> 16); cfg_image[off + 3] = (uint8_t)(v >> 24);
+    }
+    return pcicfg_find_cap(cfg_image, cap_id);
 }
 
 /* Read and store a single PCI device's config into the table slot. */
@@ -213,48 +337,103 @@ static void pci_read_device(struct pci_device *d, uint8_t bus, uint8_t dev, uint
         d->num_bars = 0;
         for (int b = 0; b < 6; b++) d->bars[b] = 0;
     }
+    pci_size_bars(d);
+    pci_read_caps(d);
+}
+
+static uint8_t bus_seen[32];
+static int pci_buses, pci_bridges, pci_table_full;
+
+static void pci_scan_bus(uint8_t bus, int depth);
+
+static void pci_add_function(uint8_t bus, uint8_t dev, uint8_t func, int depth) {
+    if (pci_num_devices >= PCI_MAX_DEVICES) { pci_table_full = 1; return; }
+    struct pci_device *d = &pci_devices[pci_num_devices];
+    pci_read_device(d, bus, dev, func);
+    pci_num_devices++;
+    pci_print_device(d);
+    if ((d->header_type & 0x7F) == PCI_HEADER_BRIDGE) {
+        pci_bridges++;
+        uint8_t secondary = pci_config_read8(bus, dev, func, 0x19);
+        if (secondary > bus && depth < 8) pci_scan_bus(secondary, depth + 1);
+    }
+}
+
+static void pci_scan_bus(uint8_t bus, int depth) {
+    if (bus_seen[bus / 8] & (1u << (bus % 8))) return;
+    bus_seen[bus / 8] |= (uint8_t)(1u << (bus % 8));
+    pci_buses++;
+    for (int dev = 0; dev < 32; dev++) {
+        if (!pci_probe(bus, (uint8_t)dev, 0)) continue;
+        uint8_t ht = pci_config_read8(bus, (uint8_t)dev, 0, PCI_OFFSET_HEADER);
+        int max_func = (ht & PCI_HEADER_MULTIFUNC) ? 8 : 1;
+        for (int func = 0; func < max_func; func++) {
+            if (func > 0 && !pci_probe(bus, (uint8_t)dev, (uint8_t)func)) continue;
+            pci_add_function(bus, (uint8_t)dev, (uint8_t)func, depth);
+        }
+    }
+}
+
+static void pci_selftest(void) {
+    char buf[16];
+    int bad = 0, bar64 = 0, msi = 0, msix = 0, pcie = 0, ext = 0, behind = 0;
+    for (int n = 0; n < pci_num_devices; n++) {
+        const struct pci_device *d = &pci_devices[n];
+        if (d->bus) behind++;
+        msi += d->cap_msi != 0; msix += d->cap_msix != 0; pcie += d->cap_pcie != 0;
+        ext += d->ext_caps;
+        for (int i = 0; i < 6; i++) {
+            uint64_t size = d->bar_size[i];
+            if (!size) continue;
+            int io = d->bar_flags[i] & PCI_BAR_IO;
+            if (size & (size - 1)) bad++;               /* power of two */
+            if (d->bar_base[i] & (size - 1)) bad++;      /* naturally aligned */
+            if (size < (io ? 4u : 16u)) bad++;
+            if (d->bar_flags[i] & PCI_BAR_64) bar64++;
+        }
+    }
+    if (ecam_on && pci_config_read32_ext(0, 0, 0, 0) != legacy_read32(0, 0, 0, 0)) bad++;
+    if (pci_table_full || bad || !bar64 || !msix) {
+        serial_puts("[!] PCI7f2 self-test FAILED: invalid=");
+        serial_puts(uitoa((uint64_t)bad, buf));
+        serial_puts(pci_table_full ? " table-full" : "");
+        serial_puts(" bar64="); serial_puts(uitoa((uint64_t)bar64, buf));
+        serial_puts(" msix="); serial_puts(uitoa((uint64_t)msix, buf));
+        serial_puts("\n");
+        return;
+    }
+    serial_puts("[PCI7f2] caps + BAR sizing OK: buses="); serial_puts(uitoa((uint64_t)pci_buses, buf));
+    serial_puts(" bridges="); serial_puts(uitoa((uint64_t)pci_bridges, buf));
+    serial_puts(" behind-bridge="); serial_puts(uitoa((uint64_t)behind, buf));
+    serial_puts(" bar64="); serial_puts(uitoa((uint64_t)bar64, buf));
+    serial_puts(" msi="); serial_puts(uitoa((uint64_t)msi, buf));
+    serial_puts(" msix="); serial_puts(uitoa((uint64_t)msix, buf));
+    serial_puts(" pcie="); serial_puts(uitoa((uint64_t)pcie, buf));
+    serial_puts(" ext-caps="); serial_puts(uitoa((uint64_t)ext, buf));
+    serial_puts(ecam_on ? " ecam=on\n" : " ecam=off\n");
 }
 
 void pci_init(void) {
     char buf[16];
     serial_puts("[PCI] Bus enumeration started\n");
     pci_num_devices = 0;
+    pci_buses = pci_bridges = pci_table_full = 0;
+    for (int i = 0; i < 32; i++) bus_seen[i] = 0;
+    pci_ecam_init();
+    if (ecam_on) serial_puts("[PCI] configuration access: ECAM (MCFG)\n");
+    else serial_puts("[PCI] configuration access: legacy 0xCF8/0xCFC\n");
 
-    /* Enumerate bus 0: 32 devices, 8 functions per device */
-    for (int dev = 0; dev < 32; dev++) {
-        /* Probe function 0 first */
-        if (!pci_probe(0, dev, 0))
-            continue;  /* no device at this slot */
-
-        /* Check if this is a multifunction device (header type bit 7) */
-        uint8_t ht = pci_config_read8(0, dev, 0, PCI_OFFSET_HEADER);
-        int max_func = (ht & PCI_HEADER_MULTIFUNC) ? 8 : 1;
-
-        for (int func = 0; func < max_func; func++) {
-            if (func > 0 && !pci_probe(0, dev, func))
-                continue;  /* function absent */
-
-            if (pci_num_devices >= PCI_MAX_DEVICES) {
-                serial_puts("[!] PCI: device table full (max ");
-                serial_puts(uitoa(PCI_MAX_DEVICES, buf));
-                serial_puts(")\n");
-                /* Still print the marker with what we have */
-                serial_puts("[PCI7] devices: ");
-                serial_puts(uitoa(pci_num_devices, buf));
-                serial_puts("\n");
-                return;
-            }
-
-            struct pci_device *d = &pci_devices[pci_num_devices];
-            pci_read_device(d, 0, dev, func);
-            pci_print_device(d);
-            pci_num_devices++;
-        }
+    pci_scan_bus(0, 0);
+    if (pci_table_full) {
+        serial_puts("[!] PCI: device table full (max ");
+        serial_puts(uitoa(PCI_MAX_DEVICES, buf));
+        serial_puts(")\n");
     }
 
     serial_puts("[PCI7] devices: ");
     serial_puts(uitoa(pci_num_devices, buf));
     serial_puts("\n");
+    pci_selftest();
 }
 
 /* ===== Search API ===== */

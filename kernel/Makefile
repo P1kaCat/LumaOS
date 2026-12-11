@@ -22,7 +22,7 @@ KERNEL_OBJS := $(BUILD_DIR)/boot.o $(BUILD_DIR)/kernel.o $(BUILD_DIR)/cpu.o \
                $(BUILD_DIR)/user.o $(BUILD_DIR)/init_code.o $(BUILD_DIR)/shell_code.o $(BUILD_DIR)/ata.o \
                $(BUILD_DIR)/fat32.o $(BUILD_DIR)/vfs.o $(BUILD_DIR)/pci.o $(BUILD_DIR)/acpi.o $(BUILD_DIR)/apic.o \
                $(BUILD_DIR)/xhci.o $(BUILD_DIR)/ahci.o $(BUILD_DIR)/nvme.o $(BUILD_DIR)/e1000.o $(BUILD_DIR)/net.o $(BUILD_DIR)/audio.o $(BUILD_DIR)/console.o $(BUILD_DIR)/framebuffer.o $(BUILD_DIR)/mouse.o $(BUILD_DIR)/ps2_mouse.o $(BUILD_DIR)/pointer.o $(BUILD_DIR)/graphics.o $(BUILD_DIR)/input.o $(BUILD_DIR)/surface.o \
-               $(BUILD_DIR)/pagerun.o $(BUILD_DIR)/dma.o
+               $(BUILD_DIR)/pagerun.o $(BUILD_DIR)/dma.o $(BUILD_DIR)/pcicfg.o
 
 .PHONY: all clean
 
@@ -81,7 +81,7 @@ $(BUILD_DIR)/vfs.o: vfs.c vfs.h fat32.h cpu.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c vfs.c -o $@
 
-$(BUILD_DIR)/pci.o: pci.c pci.h cpu.h apic.h acpi.h
+$(BUILD_DIR)/pci.o: pci.c pci.h cpu.h apic.h acpi.h dma.h pcicfg.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c pci.c -o $@
 
@@ -160,3 +160,7 @@ $(BUILD_DIR)/pagerun.o: pagerun.c pagerun.h
 $(BUILD_DIR)/dma.o: dma.c dma.h mem.h ../include/handoff.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c dma.c -o $@
+
+$(BUILD_DIR)/pcicfg.o: pcicfg.c pcicfg.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(KERNEL_CFLAGS) -c pcicfg.c -o $@
