@@ -54,6 +54,9 @@ finally:
         process.wait()
     log_file.close()
 
+relevant = [line for line in log.splitlines()
+            if any(k in line for k in ('FAILED', '[MSI', '[NVME', 'NVMe', '[PCI7', 'BAR0', '1B36'))]
+print('\n'.join(relevant[-40:]))
 assert 'PCI7f2 self-test FAILED' not in log, 'PCI7f2 self-test failed'
 assert '[PCI] configuration access: ECAM (MCFG)' in log, 'ECAM not used on q35'
 summary = re.search(r'\[PCI7f2\] caps \+ BAR sizing OK: buses=(\d+) bridges=(\d+) behind-bridge=(\d+) '

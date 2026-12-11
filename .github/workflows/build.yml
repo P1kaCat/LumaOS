@@ -297,6 +297,8 @@ jobs:
             serial.log
             build/console-serial.log
             build/console-qemu.log
+            build/q35-serial.log
+            build/q35-qemu.log
             build/console-before.ppm
             build/console-after.ppm
             build/pointer-*.ppm
