@@ -37,7 +37,10 @@ enter `run multi.elf` at the LumaOS shell.
 
 ## License
 
-LumaOS is licensed under the GNU General Public License, version 3 only (GPL-3.0-only).
+LumaOS is licensed under the GNU General Public License, version 3 only (GPL-3.0-only),
+with an additional permission for combination with
+[LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver), described in the
+[licensing notes](LICENSING.md).
 
 Copyright (c) 2026 Kyllian / P1kaCat.
 
