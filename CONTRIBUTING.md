@@ -30,6 +30,7 @@ python3 tests/test_scene.py
 python3 tests/test_dma.py
 python3 tests/test_pci.py
 python3 tests/test_qemu_q35.py
+python3 tests/test_qemu_virtio_gpu.py
 python3 tests/test_qemu_console.py
 python3 tests/test_qemu_console.py --profile run --repeat-exec
 ```

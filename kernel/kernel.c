@@ -17,6 +17,7 @@
 #include "msi.h"
 #include "ksync.h"
 #include "firmware.h"
+#include "virtio_gpu.h"
 #include "nvme.h"
 #include "net.h"
 #include "audio.h"
@@ -410,6 +411,9 @@ void kernel_main(struct lumaos_handoff *ho) {
 
     /* ---- Phase 7f.5: firmware loading ---- */
     firmware_selftest();
+
+    /* ---- Phase 10: virtual GPU (virtio-gpu 2D) ---- */
+    virtio_gpu_init();
 
     serial_puts("\n[*] Setting up user init (Ring 3)...\n");
 

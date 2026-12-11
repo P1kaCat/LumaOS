@@ -282,6 +282,9 @@ jobs:
       - name: Test q35 PCIe enumeration (ECAM, root ports)
         run: python3 tests/test_qemu_q35.py
 
+      - name: Test virtio-gpu virtual GPU (scanout screen dump)
+        run: python3 tests/test_qemu_virtio_gpu.py
+
       - name: Test interactive framebuffer console
         run: python3 tests/test_qemu_console.py
 
@@ -299,6 +302,9 @@ jobs:
             build/console-qemu.log
             build/q35-serial.log
             build/q35-qemu.log
+            build/vgpu-serial.log
+            build/vgpu-qemu.log
+            build/vgpu-screen.ppm
             build/console-before.ppm
             build/console-after.ppm
             build/pointer-*.ppm
