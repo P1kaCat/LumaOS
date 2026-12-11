@@ -19,8 +19,10 @@ volatile uint8_t sched_switch_pending = 0;
 struct task *volatile sched_current;
 struct task *volatile sched_next;
 volatile uint64_t system_ticks = 0;
+static uint32_t pit_hz = 50;
 
 void pit_init(uint32_t freq) {
+    pit_hz = freq;
     uint16_t div = 1193182 / freq;
     outb(0x43, 0x36);
     outb(0x40, div & 0xFF);
@@ -197,4 +199,49 @@ void sched_yield(void) {
 
     sched_next = &tasks[nxt];
     sched_switch_pending = 1;
+}
+
+/* ===== Phase 7f.4: kernel threads and deadline sleep ===== */
+
+uint32_t sched_tick_hz(void) { return pit_hz; }
+
+static void (*kthread_fn[MAX_TASKS])(void *);
+static void *kthread_arg[MAX_TASKS];
+
+static void kthread_trampoline(void) {
+    int idx = (int)(sched_current - tasks);
+    kthread_fn[idx](kthread_arg[idx]);
+    tasks[idx].state = PROC_TERMINATED;  /* not reused: only user slots are recycled */
+    for (;;) __asm__ volatile ("hlt" ::: "memory");
+}
+
+int kthread_spawn(void (*fn)(void *), void *arg) {
+    uint64_t flags;
+    __asm__ volatile ("pushfq; pop %0; cli" : "=r"(flags) : : "memory");
+    int ok = -1;
+    if (fn && num_tasks < MAX_TASKS) {
+        int idx = num_tasks;
+        kthread_fn[idx] = fn;
+        kthread_arg[idx] = arg;
+        task_create(kthread_trampoline, 100 + idx);
+        ok = 0;
+    }
+    if (flags & 0x200) __asm__ volatile ("sti" ::: "memory");
+    return ok;
+}
+
+void sched_sleep_until(uint64_t tick) {
+    struct task *me = sched_current;
+    __asm__ volatile ("cli" ::: "memory");
+    if (system_ticks < tick) {
+        me->sleep_until = tick;
+        me->state = SLEEPING;
+        sched_yield();
+    }
+    __asm__ volatile ("sti" ::: "memory");
+    while (me->state == SLEEPING) __asm__ volatile ("hlt" ::: "memory");
+}
+
+void sched_wake(struct task *t) {
+    if (t && t->state == SLEEPING) t->state = PROC_READY;
 }

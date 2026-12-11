@@ -5,7 +5,7 @@
 
 #include <stdint.h>
 
-#define MAX_TASKS 8
+#define MAX_TASKS 12  /* Phase 7f.4: room for kernel worker threads */
 #define TASK_STACK_QWORDS 2048  /* 16KB per task */
 
 #define PROC_READY      0
@@ -52,5 +52,12 @@ int proc_current_pid(void);
 void sched_tick(void);
 int count_active_user_procs(void);
 void sched_yield(void);  /* Phase 5: yield CPU to next READY task */
+
+/* Phase 7f.4: timer frequency, kernel threads and sleeping on a deadline. */
+uint32_t sched_tick_hz(void);
+int kthread_spawn(void (*fn)(void *), void *arg);
+/* Sleep the current task until system_ticks >= tick or sched_wake (interrupts on). */
+void sched_sleep_until(uint64_t tick);
+void sched_wake(struct task *t);
 
 #endif

@@ -376,7 +376,13 @@ QEMU profiles and keep free pages equal before and after the tests.
   table mapped uncached, INTx disabled while enabled). `[MSI7f3]` boot self-tests: MSI programming
   read back and disabled on AHCI, and a real MSI-X interrupt from an NVMe admin completion
   (also behind a PCIe root port on q35). Windows QEMU: 23/23, pages 7575 == 7575.
-- [ ] 7f.4 Monotonic time API, spinlocks, wait queues and kernel worker threads
+- [x] 7f.4 Monotonic time API, spinlocks, wait queues and kernel worker threads
+  TSC calibrated against PIT channel 2 (`time_ns`, `time_delay_us`, `time_sleep_ms`); deadlines
+  use the TSC because emulated timer ticks can arrive in bursts. `spin_lock_irqsave` /
+  `spin_unlock_irqrestore`, wait queues on the scheduler's SLEEPING state, `kthread_create` and a
+  work queue served by a kernel worker thread (MAX_TASKS 8 -> 12). `[SYNC7f4]` boot self-test:
+  lock interrupt state, busy wait, 100 ms sleep, wait timeout, three work items in order on the
+  worker thread. Windows QEMU: 23/23, pages 7558 == 7558.
 - [ ] 7f.5 Firmware file loading from disk (large files, no 32-bit size limit)
 
 ---
