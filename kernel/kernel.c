@@ -3,6 +3,7 @@
 #include "handoff.h"
 #include "cpu.h"
 #include "mem.h"
+#include "dma.h"
 #include "sched.h"
 #include "user.h"
 #include "ata.h"
@@ -108,6 +109,7 @@ void kernel_main(struct lumaos_handoff *ho) {
 
     serial_puts("\n[*] Setting up paging...\n");
     paging_init();
+    pat_init();  /* Phase 7f.1 */
 
     serial_puts("\n[*] Initializing heap...\n");
     heap_init(ho);
@@ -188,6 +190,9 @@ void kernel_main(struct lumaos_handoff *ho) {
 
     /* ---- Phase 7a.1: PCI bus enumeration ---- */
     serial_puts("\n[*] Enumerating PCI bus...\n");
+    /* ---- Phase 7f.1: contiguous DMA memory + device memory mapping ---- */
+    dma_selftest(ho);
+
     pci_init();
 
     /* ---- Phase 7a.2: ACPI table parsing ---- */

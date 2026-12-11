@@ -4,6 +4,7 @@
  * Phase 5: debug output in free_user_pages to trace page leak
  */
 #include "mem.h"
+#include "pagerun.h"
 
 #define COM1 0x3F8
 static void serial_putc(char c) { __asm__ volatile ("outb %0, %1" : : "a"(c), "dN"((uint16_t)COM1)); }
@@ -28,6 +29,10 @@ static char *uxtoa(uint64_t n, char *buf) {
 static uint64_t pml4[512] __attribute__((aligned(4096)));
 static uint64_t pdpt[512] __attribute__((aligned(4096)));
 static uint64_t pd[4][512] __attribute__((aligned(4096)));
+/* Phase 7f.1: page directory of the kernel MMIO window (VA 4 GiB - 5 GiB).
+ * Linked into the kernel and every process PDPT, supervisor only, so device
+ * mappings made later are visible in all address spaces. */
+static uint64_t mmio_pd[512] __attribute__((aligned(4096)));
 
 static uint64_t proc_pml4[MAX_PROCS][512] __attribute__((aligned(4096)));
 static uint64_t proc_pdpt[MAX_PROCS][512] __attribute__((aligned(4096)));
@@ -42,6 +47,7 @@ void paging_init(void) {
             pd[i][j] = addr | ((i == 0 && j == 4) ? 0x87 : 0x83);
         }
     }
+    pdpt[4] = (uint64_t)mmio_pd | 0x03;  /* Phase 7f.1: MMIO window, supervisor only */
     __asm__ volatile ("mov %0, %%cr3" : : "r"((uint64_t)pml4));
     serial_puts("[+] Paging: kernel supervisor-only, user @0x800000 (2MB pages)\n");
 }
@@ -53,6 +59,7 @@ uint64_t create_user_pml4(int idx, uint64_t user_phys_addr) {
     proc_pdpt[idx][1] = (uint64_t)pd[1] | 0x03;
     proc_pdpt[idx][2] = (uint64_t)pd[2] | 0x03;
     proc_pdpt[idx][3] = (uint64_t)pd[3] | 0x03;
+    proc_pdpt[idx][4] = (uint64_t)mmio_pd | 0x03;  /* Phase 7f.1: shared MMIO window */
     for (int j = 0; j < 512; j++) {
         if (j == 5 || j == 8 || j == 9 || j == 511) {
             proc_pd[idx][j] = 0;
@@ -176,6 +183,22 @@ void free_page(uint64_t phys) {
 }
 
 uint64_t count_free_pages(void) { return total_free_pages; }
+
+/* Phase 7f.1: physically contiguous pages. Page 0 is never returned, so 0
+ * keeps meaning failure. */
+uint64_t alloc_pages_contig(uint64_t count, uint64_t align_pages) {
+    int64_t idx = pagerun_find(page_bitmap, MAX_PAGES, 1, count, align_pages);
+    if (idx < 0) return 0;
+    for (uint64_t k = 0; k < count; k++) bm_set((uint64_t)idx + k);
+    total_free_pages -= count;
+    return (uint64_t)idx * PAGE_SIZE;
+}
+
+void free_pages_contig(uint64_t phys, uint64_t count) {
+    for (uint64_t k = 0; k < count; k++) free_page(phys + k * PAGE_SIZE);
+}
+
+uint64_t kernel_cr3(void) { return (uint64_t)pml4; }
 
 /* ===== Dynamic Page Mapping ===== */
 

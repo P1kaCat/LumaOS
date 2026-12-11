@@ -27,6 +27,7 @@ python3 tests/test_console.py
 python3 tests/test_input.py
 python3 tests/test_surface.py
 python3 tests/test_scene.py
+python3 tests/test_dma.py
 python3 tests/test_qemu_console.py
 python3 tests/test_qemu_console.py --profile run --repeat-exec
 ```

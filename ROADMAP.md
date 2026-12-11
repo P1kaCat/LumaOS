@@ -351,12 +351,18 @@ Commits: `828e808` (ATA+FAT32+VFS+cat), `c4fe2c2` (ELF64 loader + syscall 12), `
 - [x] CORB (Command Outbound Ring Buffer) and RIRB (Response Inbound Ring Buffer) setup and start
 - [x] `[HDA7e] audio controller initialized + CORB/RIRB ready` CI marker
 
-### GPU Driver Infrastructure — ⬜ Not started (Phase 7f)
+### GPU Driver Infrastructure — 🔄 In progress (Phase 7f)
 Kernel services required by a GPU driver ([LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver)).
 Each step must add a CI marker and host tests, keep 23/23 existing markers on both
 QEMU profiles and keep free pages equal before and after the tests.
-- [ ] 7f.1 Physically contiguous DMA allocation (multi-page, aligned) and release
-- [ ] 7f.1 Device memory mapping with cache attributes (PAT: uncached registers, write-combining apertures)
+- [x] 7f.1 Physically contiguous DMA allocation (multi-page, aligned, zeroed) and release
+- [x] 7f.1 Device memory mapping with cache attributes (PAT entry 1 = write-combining, uncached registers)
+  in a 1 GiB kernel MMIO window shared by every address space (supervisor only).
+  `[DMA7f1]` boot self-test (alignment, zeroing, overlap, page accounting, PAT, WC/UC PTE bits and
+  WC write visible through UC on the framebuffer) + host test of the page-run search
+  (3000 randomized comparisons). Windows QEMU: both profiles 23/23, pages 7583 == 7583 / 7586 == 7586.
+  Known limits: device memory below 4 GiB stays reachable through the write-back identity map
+  (to restrict later); the window is allocated linearly; DMA pages come from the first 128 MiB.
 - [ ] 7f.2 PCI capability list walking and BAR size probing, 64-bit BARs above 4 GiB
 - [ ] 7f.2 Multi-bus enumeration through PCIe ECAM (MCFG) and bridges, validated on QEMU q35
 - [ ] 7f.3 MSI and MSI-X interrupts with vector allocation and handler registration
