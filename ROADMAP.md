@@ -479,9 +479,14 @@ QEMU profiles and keep free pages equal before and after the tests.
 ---
 
 ## Phase 10 — Gaming
-**Status: ⬜ Not started**
+**Status: 🔄 In progress**
 
-- [ ] Virtual GPU: QEMU virtio-gpu discovery, virtqueues and 2D scanout (first client of Phase 7f)
+- [x] Virtual GPU: QEMU virtio-gpu discovery, virtqueues and 2D scanout (first client of Phase 7f)
+  Modern virtio-pci transport (vendor capabilities, feature negotiation, split control queue with
+  its MSI-X vector), 2D commands: display info, resource creation, guest backing in DMA pages,
+  transfer, scanout and flush. `[VGPU10]` marker; `tests/test_qemu_virtio_gpu.py` boots with a
+  virtio-gpu next to VGA and checks a QEMU screen dump of the virtio head (1024x768, four colour
+  bars, 6 MSI-X interrupts). Without the device the driver reports a clean skip.
 - [ ] Graphics driver ([LumaGPUDriver](https://github.com/P1kaCat/LumaGPUDriver))
   - [ ] Shared GPU core: video memory, GPU job queue, display and presentation
   - [ ] NVIDIA module (GeForce GTX 16 to RTX 50), first boot needs a Turing or newer card

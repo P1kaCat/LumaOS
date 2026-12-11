@@ -304,6 +304,8 @@ assert 'SYNC7f4 self-test FAILED' not in log
 # Phase 7f.5: firmware file loaded into pages, verified and released.
 assert '[FW7f5] firmware load test passed' in log, 'FW7f5 self-test missing'
 assert 'FW7f5 self-test FAILED' not in log
+# Phase 10: without a virtio-gpu device the driver reports a clean skip.
+assert '[VGPU10] no virtio-gpu device (skipped)' in log and 'VGPU10 FAILED' not in log
 # The shell may print its prompt before the asynchronous startup GFX markers,
 # leaving the subsequently echoed command on a bare line. Require the exact
 # command and its effect rather than requiring the prompt to be adjacent.
