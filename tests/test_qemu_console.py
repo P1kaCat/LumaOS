@@ -440,3 +440,6 @@ assert fc==((w+63)//64)*((h-40+63)//64)*8
 print('PASS: two live Ring 3 clients, hit testing, focus, keyboard isolation and activation')
 print('PASS: bounded 8x8 publication, exact partial/full image equality and two multi-client lifecycles')
 print(f'REDRAW: 8 frames; full {fp} pixels / {fc} calls; partial {pp} pixels / {pc} calls; {fp/pp:.1f}x fewer pixels')
+assert '[NVIDIA] no NVIDIA display controller; hardware support inactive' in log
+assert '[NVIDIA] PCI ' not in log
+print('PASS: NVIDIA absence reported; existing GOP rendering preserved (no NVIDIA hardware model)')

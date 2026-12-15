@@ -456,6 +456,11 @@ struct pci_device *pci_find_class(uint8_t base_class, uint8_t subclass, uint8_t 
     return 0;
 }
 
+const struct pci_device *pci_device_at(int index) {
+    if (index < 0 || index >= pci_num_devices) return 0;
+    return &pci_devices[index];
+}
+
 int pci_device_count(void) {
     return pci_num_devices;
 }
