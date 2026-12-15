@@ -20,7 +20,7 @@ KERNEL_BIN := $(BUILD_DIR)/kernel.elf
 KERNEL_OBJS := $(BUILD_DIR)/boot.o $(BUILD_DIR)/kernel.o $(BUILD_DIR)/cpu.o \
                $(BUILD_DIR)/isr.o $(BUILD_DIR)/mem.o $(BUILD_DIR)/sched.o \
                $(BUILD_DIR)/user.o $(BUILD_DIR)/init_code.o $(BUILD_DIR)/shell_code.o $(BUILD_DIR)/ata.o \
-               $(BUILD_DIR)/fat32.o $(BUILD_DIR)/vfs.o $(BUILD_DIR)/pci.o $(BUILD_DIR)/acpi.o $(BUILD_DIR)/apic.o \
+               $(BUILD_DIR)/fat32.o $(BUILD_DIR)/vfs.o $(BUILD_DIR)/pci.o $(BUILD_DIR)/nvidia.o $(BUILD_DIR)/nvidia_firmware.o $(BUILD_DIR)/acpi.o $(BUILD_DIR)/apic.o \
                $(BUILD_DIR)/xhci.o $(BUILD_DIR)/ahci.o $(BUILD_DIR)/nvme.o $(BUILD_DIR)/e1000.o $(BUILD_DIR)/net.o $(BUILD_DIR)/audio.o $(BUILD_DIR)/console.o $(BUILD_DIR)/framebuffer.o $(BUILD_DIR)/mouse.o $(BUILD_DIR)/ps2_mouse.o $(BUILD_DIR)/pointer.o $(BUILD_DIR)/graphics.o $(BUILD_DIR)/input.o $(BUILD_DIR)/surface.o \
                $(BUILD_DIR)/pagerun.o $(BUILD_DIR)/dma.o $(BUILD_DIR)/pcicfg.o $(BUILD_DIR)/msi.o $(BUILD_DIR)/ksync.o $(BUILD_DIR)/firmware.o $(BUILD_DIR)/virtio_gpu.o
 
@@ -33,7 +33,7 @@ $(KERNEL_BIN): $(KERNEL_OBJS) linker.ld
 	$(LD) $(KERNEL_LDFLAGS) -o $@ $(KERNEL_OBJS)
 	@echo "Kernel built: $@"
 
-$(BUILD_DIR)/kernel.o: kernel.c cpu.h mem.h dma.h msi.h ksync.h firmware.h virtio_gpu.h sched.h user.h ata.h fat32.h vfs.h pci.h acpi.h apic.h xhci.h ahci.h nvme.h net.h audio.h console.h framebuffer.h pointer.h mouse.h graphics.h ../include/input_abi.h ../include/graphics_abi.h ../include/handoff.h
+$(BUILD_DIR)/kernel.o: kernel.c cpu.h mem.h dma.h msi.h ksync.h firmware.h virtio_gpu.h sched.h user.h ata.h fat32.h vfs.h pci.h nvidia.h acpi.h apic.h xhci.h ahci.h nvme.h net.h audio.h console.h framebuffer.h pointer.h mouse.h graphics.h ../include/input_abi.h ../include/graphics_abi.h ../include/handoff.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c kernel.c -o $@
 
@@ -84,6 +84,14 @@ $(BUILD_DIR)/vfs.o: vfs.c vfs.h fat32.h cpu.h
 $(BUILD_DIR)/pci.o: pci.c pci.h cpu.h apic.h acpi.h dma.h pcicfg.h
 	@mkdir -p $(BUILD_DIR)
 	$(CC) $(KERNEL_CFLAGS) -c pci.c -o $@
+
+$(BUILD_DIR)/nvidia.o: nvidia.c nvidia.h pci.h cpu.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(KERNEL_CFLAGS) -Werror -c nvidia.c -o $@
+
+$(BUILD_DIR)/nvidia_firmware.o: nvidia_firmware.c nvidia_firmware.h
+	@mkdir -p $(BUILD_DIR)
+	$(CC) $(KERNEL_CFLAGS) -Werror -c nvidia_firmware.c -o $@
 
 $(BUILD_DIR)/acpi.o: acpi.c acpi.h cpu.h
 	@mkdir -p $(BUILD_DIR)

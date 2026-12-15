@@ -10,6 +10,7 @@
 #include "fat32.h"
 #include "vfs.h"
 #include "pci.h"
+#include "nvidia.h"
 #include "acpi.h"
 #include "apic.h"
 #include "xhci.h"
@@ -203,6 +204,8 @@ void kernel_main(struct lumaos_handoff *ho) {
     serial_puts("\n[*] Enumerating PCI bus...\n");
     pci_init();
 
+    /* Snapshot-only NVIDIA discovery. No MMIO or hardware initialization. */
+    nvidia_init();
 
     /* ---- Phase 7a.3: Local APIC + I/O APIC ---- */
     apic_init();

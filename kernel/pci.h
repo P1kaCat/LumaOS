@@ -113,6 +113,9 @@ uint32_t pci_config_read32_ext(uint8_t bus, uint8_t dev, uint8_t func, uint16_t 
 void pci_config_write32_ext(uint8_t bus, uint8_t dev, uint8_t func, uint16_t offset, uint32_t val);
 int pci_ecam_enabled(void);
 int pci_find_capability(const struct pci_device *dev, uint8_t cap_id);
+/* Read-only access to an enumerated snapshot; NULL for an invalid index.
+ * The table is owned by PCI enumeration and remains valid until pci_init(). */
+const struct pci_device *pci_device_at(int index);
 
 /* ===== Phase 7a.4: PCI Interrupt Routing ===== */
 
